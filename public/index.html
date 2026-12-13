@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eaf5fd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111a23" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="HomeCollect">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" href="/icons/icon-192.png">
+<title>HomeCollect</title>
+<style>
+:root{
+  --bg:#f2f8fd;--ink:#14324a;--ink2:#557891;--ink3:#7d99ad;
+  --g:rgba(255,255,255,.58);--gb:rgba(255,255,255,.8);--gs:inset 0 1px 0 rgba(255,255,255,.95),0 6px 18px rgba(40,90,140,.12);
+  --rec:rgba(20,70,110,.08);--recs:inset 0 1px 3px rgba(20,60,100,.18);
+  --sky:#1e9be6;--sky2:#0b6aa8;--skyt:rgba(14,120,190,.13);
+  --b1:#e7eef5;--b1t:#4a6a82;--b2:#dff1ff;--b2t:#0b6aa8;--b3:#fff1d9;--b3t:#8a5a0a;--b4:#dcf6ea;--b4t:#0f7650;--b5:#fde6e6;--b5t:#a33131;
+  --chip:rgba(255,255,255,.78);--chipb:#d7e6f2;
+  --blob1:#bfe6ff;--blob2:#e3dcff;--blob3:#c9f1ff;--blob4:#ffe0ef;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111a23;--ink:#dbe7f0;--ink2:#93aabb;--ink3:#6f8799;
+  --g:rgba(255,255,255,.065);--gb:rgba(255,255,255,.1);--gs:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.25);
+  --rec:rgba(0,0,0,.25);--recs:inset 0 1px 3px rgba(0,0,0,.4);
+  --sky:#4aa9df;--sky2:#8ccbf0;--skyt:rgba(90,170,220,.16);
+  --b1:rgba(160,180,200,.14);--b1t:#a9bccb;--b2:rgba(80,160,220,.18);--b2t:#93cdf2;--b3:rgba(230,170,80,.16);--b3t:#e5bf80;--b4:rgba(70,190,140,.16);--b4t:#86d8b3;--b5:rgba(230,90,90,.16);--b5t:#f0a3a3;
+  --chip:rgba(255,255,255,.06);--chipb:rgba(255,255,255,.1);
+  --blob1:#1b3346;--blob2:#252640;--blob3:#16313a;--blob4:#2c2230;
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);
+  background-image:radial-gradient(circle at 12% 8%,var(--blob1) 0,transparent 45%),radial-gradient(circle at 92% 22%,var(--blob2) 0,transparent 42%),radial-gradient(circle at 18% 88%,var(--blob3) 0,transparent 45%),radial-gradient(circle at 88% 92%,var(--blob4) 0,transparent 40%);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+.glass{background:var(--g);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--gb);box-shadow:var(--gs)}
+.cap{border-radius:999px}
+.rec{background:var(--rec);box-shadow:var(--recs)}
+.hidden{display:none!important}
+#app{max-width:520px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 160px)}
+
+/* header */
+.hdr{display:flex;align-items:center;gap:10px;padding:7px 8px 7px 7px;position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:20}
+.logo{width:40px;height:40px;flex:none;border-radius:50%;border:2.5px solid #fff;background:linear-gradient(145deg,#7fd3ff,#1e9be6 60%,#0b6fb8);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(14,110,180,.35)}
+.logo svg{width:21px;height:21px}
+.hi{font-size:12px;color:var(--ink2)}.tt{font-size:17px;font-weight:700;line-height:1.2}
+.hdr .chip{margin-left:auto;font-size:12px;padding:7px 11px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.iconbtn{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--sky2)}
+.iconbtn svg{width:20px;height:20px}
+
+/* date nav */
+.dnav{display:flex;align-items:center;gap:8px;margin:12px 0}
+.dnav .lab{flex:1;text-align:center;font-weight:700;font-size:15px;padding:10px 0}
+.dnav .lab small{display:block;font-size:11.5px;color:var(--ink2);font-weight:500}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}
+.st{border-radius:20px;padding:9px 4px;text-align:center}.st b{display:block;font-size:19px}.st small{font-size:10.5px;color:var(--ink2)}
+
+.seg{display:flex;padding:4px;gap:4px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none;position:relative}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;min-width:64px;text-align:center;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;color:var(--ink2);transition:background .25s,color .25s}
+.seg button.on{background:var(--skyt);box-shadow:var(--recs);color:var(--sky2)}
+
+/* cards */
+.card{border-radius:24px;padding:12px 13px;margin-bottom:9px;width:100%;text-align:left;display:block}
+.row{display:flex;align-items:center;gap:8px}
+.time{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--skyt);color:var(--sky2);white-space:nowrap}
+.nm{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sub{font-size:12.5px;color:var(--ink2);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{margin-left:auto;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap;flex:none}
+.s-booked{background:var(--b1);color:var(--b1t)}.s-assigned{background:var(--b3);color:var(--b3t)}.s-onway{background:var(--b2);color:var(--b2t)}
+.s-collected,.s-reached{background:var(--b4);color:var(--b4t)}.s-cancelled{background:var(--b5);color:var(--b5t)}
+.tags{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.tags span{font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--chip);border:1px solid var(--chipb);color:var(--ink2)}
+.tags .fast{background:var(--b3);border-color:transparent;color:var(--b3t);font-weight:600}
+.tags .paid{background:var(--b4);border-color:transparent;color:var(--b4t);font-weight:600}
+.card.dim{opacity:.62}
+.empty{text-align:center;padding:42px 20px;color:var(--ink2);font-size:14px;line-height:1.6}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+
+.step{display:flex;gap:5px;margin:11px 0 2px}.step span{flex:1;height:6px;border-radius:3px;background:var(--rec)}.step .d{background:var(--sky)}
+.acts{display:flex;gap:7px;margin-top:10px}
+.acts>*{flex:1;height:42px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;color:var(--sky2);text-decoration:none}
+.acts svg{width:17px;height:17px}
+
+/* buttons */
+.btn{border-radius:999px;height:50px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:15px}
+.pri{background:linear-gradient(180deg,#5cc4ff,#1491e0);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 18px rgba(20,140,220,.32)}
+.pri:active{transform:scale(.98)}
+.wa{background:linear-gradient(180deg,#5fdc92,#1fae5b);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.sec{color:var(--sky2)}
+.danger{color:#c43c3c}
+.btn.sm{height:42px;font-size:14px}
+.btn svg,.lrow>span svg{width:19px;height:19px;flex:none}
+.btn-row{display:flex;gap:8px;margin-top:8px}
+
+.fab{position:fixed;right:max(18px,calc(50% - 242px));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px);height:50px;padding:0 20px;border-radius:999px;background:linear-gradient(180deg,#5cc4ff,#1491e0);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 18px rgba(20,140,220,.4);z-index:30}
+.fab svg{width:19px;height:19px}
+
+/* bottom nav */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));height:56px;width:min(92%,440px);display:flex;align-items:center;padding:5px;z-index:40}
+.nav button{flex:1;height:100%;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;color:var(--ink);gap:2px;position:relative;z-index:1;transition:color .25s}
+.nav button.on{color:var(--sky2);font-weight:600}
+.nav svg{width:21px;height:21px}
+.nav .ind{position:absolute;top:5px;bottom:5px;left:5px;border-radius:999px;background:var(--skyt);box-shadow:var(--recs);transition:transform .3s cubic-bezier(.3,1.3,.5,1),width .3s}
+.nav .ind.stretch{animation:stretch .3s ease}
+@keyframes stretch{40%{transform:var(--from) scaleX(1.25)}}
+
+/* forms */
+.fl{font-size:12px;font-weight:600;color:var(--ink2);margin:12px 0 6px 12px}
+.field{border-radius:999px;display:flex;align-items:center;padding:0 16px;min-height:48px;margin-bottom:8px;gap:8px}
+.field input,.field select{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:16px;height:46px}
+.field select{-webkit-appearance:none;appearance:none}
+.field .aff{font-size:13px;color:var(--ink3);white-space:nowrap}
+.area{border-radius:24px;padding:12px 16px;margin-bottom:8px}
+.area textarea{width:100%;border:0;background:transparent;outline:0;font-size:16px;resize:none;min-height:58px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.toggle{display:flex;padding:4px;gap:4px;border-radius:999px}
+.toggle button{flex:1;height:38px;border-radius:999px;font-weight:600;font-size:14px;color:var(--ink2)}
+.toggle button.on{background:var(--skyt);box-shadow:var(--recs);color:var(--sky2)}
+.slots{display:flex;gap:6px;overflow-x:auto;padding:4px;margin-bottom:8px;scrollbar-width:none}
+.slots::-webkit-scrollbar{display:none}
+.slots button{flex:none;padding:9px 13px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.slots button.on{background:var(--skyt);box-shadow:var(--recs);color:var(--sky2)}
+.testbox{border-radius:24px;padding:10px 12px;margin-bottom:8px}
+.testbox .tags{margin:0 0 6px}
+.testbox .tags button{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--b2);color:var(--b2t);font-weight:600}
+.testbox input{width:100%;border:0;background:transparent;outline:0;font-size:16px;height:36px;padding:0 4px}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sugg button{font-size:12.5px;padding:5px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--chipb);color:var(--ink2)}
+.err{color:#c43c3c;font-size:13px;margin:6px 12px;min-height:18px}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(10,30,50,.28);animation:fade .2s}
+.sheet .panel{background:var(--bg);background-image:radial-gradient(circle at 15% 0%,var(--blob1) 0,transparent 50%),radial-gradient(circle at 95% 30%,var(--blob2) 0,transparent 45%);border-radius:30px 30px 0 0;max-height:94%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 16px calc(env(safe-area-inset-bottom) + 20px);animation:up .28s cubic-bezier(.2,.9,.3,1);max-width:520px;width:100%;margin:0 auto}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--ink3);opacity:.4;margin:0 auto 10px}
+.shd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.shd h2{font-size:19px;font-weight:700;flex:1}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes fade{from{opacity:0}}
+.kv{border-radius:24px;padding:4px 16px;margin-bottom:10px}
+.kv div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--chipb);font-size:14px}
+.kv div:last-child{border:0}
+.kv span{color:var(--ink2);flex:none}.kv b{text-align:right;font-weight:600;word-break:break-word}
+
+/* login */
+.login{text-align:center;padding-top:7vh}
+.login .logo{width:84px;height:84px;margin:0 auto;border-width:4px}
+.login .logo svg{width:42px;height:42px}
+.login h1{font-size:27px;margin-top:16px}
+.login p{font-size:13px;color:var(--ink2);margin-top:4px}
+.who{display:inline-flex;align-items:center;gap:6px;margin-top:22px;padding:10px 18px;font-size:15px;font-weight:600;position:relative}
+.who select{position:absolute;inset:0;opacity:0;font-size:16px}
+.pins{display:flex;justify-content:center;gap:16px;margin:24px 0 26px}
+.pins i{width:15px;height:15px;border-radius:50%;border:2px solid var(--sky)}.pins i.f{background:var(--sky)}
+.pins.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.pad{display:grid;grid-template-columns:repeat(3,74px);gap:16px;justify-content:center}
+.k{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:500}
+.k:active{transform:scale(.94)}
+.k.plain{background:none;border:0;box-shadow:none;font-size:15px;color:var(--ink2)}
+
+/* staff / reports */
+.lrow{border-radius:999px;padding:8px 14px 8px 8px;display:flex;align-items:center;gap:10px;margin-bottom:8px;width:100%;text-align:left}
+.av{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;background:var(--skyt);color:var(--sky2)}
+.lrow .nm{flex:1}
+.cnt{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;color:var(--ink2)}
+.sec-h{font-size:13px;font-weight:700;color:var(--ink2);margin:16px 0 8px 12px}
+.bar{height:8px;border-radius:4px;background:var(--rec);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--sky);border-radius:4px}
+.toast{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 132px);transform:translateX(-50%);z-index:90;padding:11px 18px;font-size:14px;font-weight:600;max-width:90%;text-align:center;animation:fade .2s}
+.live{width:8px;height:8px;border-radius:50%;background:#2fbf71;display:inline-block;margin-right:5px;box-shadow:0 0 0 3px rgba(47,191,113,.18)}
+.live.off{background:#d08a2f;box-shadow:0 0 0 3px rgba(208,138,47,.18)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LAB = 'Bharathi Diagnostics';
+const ICON = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M12 12.5c-1.2 1.6-2 2.7-2 3.6a2 2 0 004 0c0-.9-.8-2-2-3.6z"/></svg>',
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',
+  rep: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
+  staff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.5 2 4.5 4.9"/></svg>',
+  call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>',
+  map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.1-7-11a7 7 0 0114 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1112 20a8 8 0 01-4-1.1L4 20z"/><path d="M9 9.5c.2 2 2.5 4.4 4.5 4.5l1-1.2 1.8.8c-.2 1-1 1.7-2 1.7-3.3 0-6.3-3-6.3-6.3 0-1 .7-1.8 1.7-2l.8 1.8-1.5.7z"/></svg>',
+  left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg>',
+};
+const STATUS = { booked: 'Booked', assigned: 'Assigned', onway: 'On the way', collected: 'Collected', reached: 'Reached lab', cancelled: 'Cancelled' };
+const FLOW = ['assigned', 'onway', 'collected', 'reached'];
+const ROLE = { admin: 'Admin', frontdesk: 'Front desk', phlebo: 'Phlebotomist' };
+const COMMON_TESTS = ['CBC', 'FBS', 'PPBS', 'RBS', 'HbA1c', 'Lipid profile', 'LFT', 'RFT', 'Thyroid profile', 'TSH', 'Vitamin D', 'Vitamin B12', 'ESR', 'CRP', 'Urine routine', 'Serum electrolytes', 'Uric acid', 'Iron studies', 'Dengue NS1', 'Widal', 'Calcium', 'Creatinine'];
+const SLOTS = []; for (let h = 6; h <= 18; h++) for (const mm of ['00', '30']) SLOTS.push(String(h).padStart(2, '0') + ':' + mm);
+
+const S = { token: localStorage.getItem('hc_token') || '', me: JSON.parse(localStorage.getItem('hc_me') || 'null'), view: 'today', date: todayStr(), filter: 'all', bookings: [], staff: [], online: true, lastLoad: 0 };
+
+function todayStr(d = new Date()) { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10); }
+function addDays(ds, n) { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return todayStr(d); }
+function fmtDate(ds, long) { const d = new Date(ds + 'T12:00:00'); return d.toLocaleDateString('en-IN', long ? { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' }); }
+function fmtSlot(t) { if (!t) return ''; let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${String(m).padStart(2, '0')} ${ap}`; }
+function fmtTime(ms) { return ms ? new Date(ms).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : ''; }
+function rupee(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+function dayWord(ds) { const t = todayStr(); return ds === t ? 'Today' : ds === addDays(t, 1) ? 'Tomorrow' : ds === addDays(t, -1) ? 'Yesterday' : ''; }
+function greet() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
+function initials(n) { return String(n || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase(); }
+function waPhone(p) { p = String(p || '').replace(/\D/g, ''); if (p.length === 10) p = '91' + p; return p; }
+function mapLink(b) { return b.map_url || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((b.address || '') + ', Kurnool')); }
+
+let toastT;
+function toast(msg) { document.querySelectorAll('.toast').forEach((t) => t.remove()); const t = document.createElement('div'); t.className = 'toast glass cap'; t.textContent = msg; document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600); }
+
+async function api(path, opts = {}) {
+  const res = await fetch('/api' + path, { method: opts.method || 'GET', headers: { 'content-type': 'application/json', ...(S.token ? { authorization: 'Bearer ' + S.token } : {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  const data = await res.json().catch(() => ({ error: 'No connection' }));
+  if (res.status === 401 && S.token && !path.startsWith('/login')) { logout(true); throw new Error(data.error || 'Please log in again'); }
+  if (!res.ok) throw new Error(data.error || 'Something went wrong');
+  return data;
+}
+
+/* ---------------- boot ---------------- */
+async function boot() {
+  if (S.token && S.me) { renderMain(); load(); try { S.me = await api('/me'); localStorage.setItem('hc_me', JSON.stringify(S.me)); } catch {} return; }
+  try { const st = await api('/status'); st.setup ? renderSetup() : renderLogin(); } catch (e) { $('#app').innerHTML = `<div class="empty"><b>Can't reach HomeCollect</b>Check your internet and try again.<br><br><button class="btn pri sm" onclick="boot()">Try again</button></div>`; }
+}
+
+/* ---------------- setup (first admin) ---------------- */
+function renderSetup() {
+  $('#app').innerHTML = `<div class="login"><div class="logo">${ICON.home}</div><h1>HomeCollect</h1><p>First time setup · create the admin login</p></div>
+  <div class="fl" style="margin-top:26px">Your name</div><div class="field glass"><input id="su-name" autocomplete="name" placeholder="Keshava"></div>
+  <div class="fl">WhatsApp number (optional)</div><div class="field glass"><input id="su-phone" inputmode="tel" placeholder="98765 43210"></div>
+  <div class="two"><div><div class="fl">4-digit PIN</div><div class="field glass"><input id="su-pin" inputmode="numeric" maxlength="4" type="password" placeholder="••••"></div></div>
+  <div><div class="fl">Repeat PIN</div><div class="field glass"><input id="su-pin2" inputmode="numeric" maxlength="4" type="password" placeholder="••••"></div></div></div>
+  <div class="err" id="su-err"></div><button class="btn pri" id="su-go">Create admin</button>`;
+  $('#su-go').onclick = async () => {
+    const name = $('#su-name').value.trim(), pin = $('#su-pin').value, pin2 = $('#su-pin2').value;
+    if (!name) return ($('#su-err').textContent = 'Enter your name');
+    if (!/^\d{4}$/.test(pin)) return ($('#su-err').textContent = 'PIN must be 4 digits');
+    if (pin !== pin2) return ($('#su-err').textContent = "PINs don't match");
+    try { await api('/setup', { method: 'POST', body: { name, pin, phone: $('#su-phone').value } }); toast('Admin created. Log in now.'); renderLogin(); } catch (e) { $('#su-err').textContent = e.message; }
+  };
+}
+
+/* ---------------- login ---------------- */
+async function renderLogin() {
+  let names = [];
+  try { names = await api('/staff-names'); } catch (e) { toast(e.message); }
+  const last = localStorage.getItem('hc_last') || '';
+  let sel = names.find((n) => String(n.id) === last) || names[0];
+  let pin = '';
+  $('#app').innerHTML = `<div class="login"><div class="logo">${ICON.home}</div><h1>HomeCollect</h1><p>${LAB} · Kurnool</p>
+  <div class="who glass cap"><span id="who-t"></span> <span style="color:var(--ink3)">▾</span><select id="who-s" aria-label="Pick your name">${names.map((n) => `<option value="${n.id}">${esc(n.name)} · ${ROLE[n.role]}</option>`).join('')}</select></div>
+  <div class="pins" id="pins"><i></i><i></i><i></i><i></i></div>
+  <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="k glass" data-k="${n}">${n}</button>`).join('')}<div></div><button class="k glass" data-k="0">0</button><button class="k plain" data-k="del" aria-label="Delete">Delete</button></div></div>`;
+  const whoT = $('#who-t'), whoS = $('#who-s');
+  const setWho = () => { whoT.textContent = sel ? `${sel.name} · ${ROLE[sel.role]}` : 'No staff yet'; if (sel) whoS.value = sel.id; };
+  setWho();
+  whoS.onchange = () => { sel = names.find((n) => String(n.id) === whoS.value); pin = ''; dots(); setWho(); };
+  const dots = () => document.querySelectorAll('#pins i').forEach((d, i) => d.classList.toggle('f', i < pin.length));
+  let busy = false;
+  $('.pad').onclick = async (e) => {
+    const k = e.target.closest('[data-k]')?.dataset.k; if (!k || busy) return;
+    if (k === 'del') pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
+    dots();
+    if (pin.length === 4 && sel) {
+      busy = true;
+      try {
+        const r = await api('/login', { method: 'POST', body: { staff_id: sel.id, pin } });
+        S.token = r.token; S.me = r.me; localStorage.setItem('hc_token', r.token); localStorage.setItem('hc_me', JSON.stringify(r.me)); localStorage.setItem('hc_last', sel.id);
+        S.view = 'today'; S.date = todayStr(); S.filter = 'all'; renderMain(); load();
+      } catch (er) { toast(er.message); const p = $('#pins'); p.classList.add('shake'); setTimeout(() => p.classList.remove('shake'), 400); pin = ''; dots(); }
+      busy = false;
+    }
+  };
+}
+async function logout(silent) {
+  if (!silent) { try { await api('/logout', { method: 'POST' }); } catch {} }
+  S.token = ''; S.me = null; localStorage.removeItem('hc_token'); localStorage.removeItem('hc_me'); closeSheet(); renderLogin();
+}
+
+/* ---------------- main shell ---------------- */
+function isDesk() { return S.me && (S.me.role === 'admin' || S.me.role === 'frontdesk'); }
+function tabs() { if (!isDesk()) return []; const t = [['today', 'Today', ICON.today], ['calendar', 'Calendar', ICON.cal], ['reports', 'Reports', ICON.rep]]; if (S.me.role === 'admin') t.push(['staff', 'Staff', ICON.staff]); return t; }
+function renderMain() {
+  const t = tabs();
+  $('#app').innerHTML = `<header class="hdr glass cap"><div class="logo">${ICON.home}</div><div style="min-width:0"><div class="hi">${greet()}, ${esc(S.me.name.split(' ')[0])}</div><div class="tt" id="hdr-t">HomeCollect</div></div>
+    <div class="chip rec"><span class="live" id="live"></span>${new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</div>
+    <button class="iconbtn" id="menu-b" aria-label="Account">${ICON.out}</button></header>
+    <main id="view"></main>
+    ${isDesk() ? `<button class="fab" id="fab">${ICON.plus}Booking</button>` : ''}
+    ${t.length ? `<nav class="nav glass cap"><span class="ind" id="ind"></span>${t.map(([k, l, i]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''}">${i}${l}</button>`).join('')}</nav>` : ''}`;
+  $('#menu-b').onclick = accountSheet;
+  if ($('#fab')) $('#fab').onclick = () => bookingForm();
+  const nav = $('.nav');
+  if (nav) { nav.onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; setView(b.dataset.v); }; requestAnimationFrame(() => moveInd(false)); }
+  renderView();
+}
+function moveInd(anim) {
+  const ind = $('#ind'), on = $('.nav button.on'); if (!ind || !on) return;
+  const x = on.offsetLeft - 5; ind.style.width = on.offsetWidth + 'px';
+  ind.style.setProperty('--from', `translateX(${x}px)`); ind.style.transform = `translateX(${x}px)`;
+  if (anim) { ind.classList.remove('stretch'); void ind.offsetWidth; ind.classList.add('stretch'); }
+}
+function setView(v) {
+  S.view = v; document.querySelectorAll('.nav button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); moveInd(true);
+  const fab = $('#fab'); if (fab) fab.classList.toggle('hidden', v === 'staff' || v === 'reports');
+  renderView(); if (v === 'today') load(); window.scrollTo({ top: 0 });
+}
+function renderView() {
+  const v = $('#view'); if (!v) return;
+  const titles = { today: isDesk() ? 'HomeCollect' : 'My visits', calendar: 'Calendar', reports: 'Reports', staff: 'Staff' };
+  $('#hdr-t').textContent = titles[S.view];
+  if (S.view === 'today') return isDesk() ? viewBoard(v) : viewPhlebo(v);
+  if (S.view === 'calendar') return viewCalendar(v);
+  if (S.view === 'reports') return viewReports(v);
+  if (S.view === 'staff') return viewStaff(v);
+}
+
+/* ---------------- data ---------------- */
+async function load(quiet) {
+  if (!S.token) return;
+  try {
+    const [b, st] = await Promise.all([api('/bookings?from=' + S.date), isDesk() ? api('/staff') : Promise.resolve(S.staff)]);
+    S.bookings = b; S.staff = st; S.online = true; S.lastLoad = Date.now();
+  } catch (e) { S.online = false; if (!quiet) toast(e.message); }
+  const l = $('#live'); if (l) l.classList.toggle('off', !S.online);
+  if (S.view === 'today' && !$('.sheet')) renderView();
+}
+setInterval(() => { if (document.visibilityState === 'visible' && S.token && S.view === 'today') load(true); }, 15000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.token) load(true); });
+
+function dateNav() {
+  const w = dayWord(S.date);
+  return `<div class="dnav"><button class="iconbtn glass" data-d="-1" aria-label="Previous day">${ICON.left}</button>
+  <div class="lab glass cap" style="position:relative">${w || fmtDate(S.date)}<small>${w ? fmtDate(S.date) : new Date(S.date + 'T12:00').getFullYear()}</small><input type="date" id="dpick" value="${S.date}" style="position:absolute;inset:0;opacity:0" aria-label="Pick a date"></div>
+  <button class="iconbtn glass" data-d="1" aria-label="Next day">${ICON.right}</button></div>`;
+}
+function wireDateNav(v) {
+  v.querySelectorAll('[data-d]').forEach((b) => (b.onclick = () => { S.date = addDays(S.date, +b.dataset.d); S.bookings = []; renderView(); load(); }));
+  const dp = $('#dpick', v); if (dp) dp.onchange = () => { if (dp.value) { S.date = dp.value; renderView(); load(); } };
+}
+
+/* ---------------- board (admin / front desk) ---------------- */
+function viewBoard(v) {
+  const list = S.bookings;
+  const live = list.filter((b) => b.status !== 'cancelled');
+  const phl = S.staff.filter((s) => s.role === 'phlebo' && s.active);
+  const shown = S.filter === 'all' ? list : S.filter === 'none' ? list.filter((b) => !b.staff_id) : list.filter((b) => String(b.staff_id) === S.filter);
+  const c = (f) => live.filter(f).length;
+  v.innerHTML = dateNav() + `
+  <div class="stats"><div class="st glass"><b>${live.length}</b><small>Total</small></div><div class="st glass"><b>${c((b) => b.status === 'onway')}</b><small>On way</small></div>
+  <div class="st glass"><b>${c((b) => b.status === 'collected' || b.status === 'reached')}</b><small>Collected</small></div><div class="st glass"><b>${c((b) => !b.staff_id)}</b><small>Unassigned</small></div></div>
+  <div class="seg glass cap" id="flt"><button data-f="all" class="${S.filter === 'all' ? 'on' : ''}">All</button>${phl.map((p) => `<button data-f="${p.id}" class="${S.filter === String(p.id) ? 'on' : ''}">${esc(p.name.split(' ')[0])}</button>`).join('')}<button data-f="none" class="${S.filter === 'none' ? 'on' : ''}">Unassigned</button></div>
+  <div id="cards">${shown.length ? shown.map(cardHTML).join('') : `<div class="empty"><b>No visits ${S.filter === 'all' ? 'booked' : 'here'}</b>${S.filter === 'all' ? 'Tap "+ Booking" to add a home collection.' : ''}</div>`}</div>`;
+  wireDateNav(v);
+  $('#flt').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; S.filter = b.dataset.f; renderView(); };
+  $('#cards').onclick = (e) => { const c = e.target.closest('[data-id]'); if (c) detailSheet(+c.dataset.id); };
+}
+function cardHTML(b) {
+  const done = b.status === 'reached' || b.status === 'cancelled';
+  return `<button class="card glass ${done ? 'dim' : ''}" data-id="${b.id}"><div class="row"><span class="time">${fmtSlot(b.slot)}</span><span class="nm">${esc(b.name)}${b.age || b.sex ? `, ${esc(b.age)} ${esc(b.sex)}` : ''}</span><span class="badge s-${b.status}">${STATUS[b.status]}</span></div>
+  <div class="sub">${esc(b.address || 'No address')} · ${b.staff_name ? esc(b.staff_name) : 'not assigned'}</div>
+  <div class="tags">${b.tests.map((t) => `<span>${esc(t)}</span>`).join('')}${b.fasting ? '<span class="fast">Fasting</span>' : ''}${b.paid ? `<span class="paid">Paid ${rupee(b.amount)}</span>` : ''}</div></button>`;
+}
+
+/* ---------------- phlebotomist view ---------------- */
+const NEXT = { assigned: ['onway', 'Start: on the way'], onway: ['collected', 'Mark collected'], collected: ['reached', 'Reached lab'] };
+function viewPhlebo(v) {
+  const list = S.bookings;
+  const open = list.filter((b) => !['reached', 'cancelled'].includes(b.status));
+  const rest = list.filter((b) => ['reached', 'cancelled'].includes(b.status));
+  v.innerHTML = dateNav() + `<div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="st glass"><b>${list.filter((b) => b.status !== 'cancelled').length}</b><small>My visits</small></div><div class="st glass"><b>${open.length}</b><small>To do</small></div><div class="st glass"><b>${list.filter((b) => b.status === 'reached').length}</b><small>Done</small></div></div>
+  <div id="cards">${list.length ? [...open, ...rest].map(phleboCard).join('') : '<div class="empty"><b>No visits for this day</b>New visits appear here when the front desk assigns them to you.</div>'}</div>`;
+  wireDateNav(v);
+  $('#cards').onclick = (e) => {
+    const nx = e.target.closest('[data-next]'); if (nx) { e.stopPropagation(); return advance(+nx.dataset.next); }
+    if (e.target.closest('a')) return;
+    const c = e.target.closest('[data-id]'); if (c) detailSheet(+c.dataset.id);
+  };
+}
+function phleboCard(b) {
+  const done = b.status === 'reached' || b.status === 'cancelled';
+  const idx = FLOW.indexOf(b.status);
+  const nx = NEXT[b.status];
+  return `<div class="card glass ${done ? 'dim' : ''}" data-id="${b.id}"><div class="row"><span class="time">${fmtSlot(b.slot)}</span><span class="nm">${esc(b.name)}${b.age || b.sex ? `, ${esc(b.age)} ${esc(b.sex)}` : ''}</span><span class="badge s-${b.status}">${STATUS[b.status]}</span></div>
+  <div class="sub" style="white-space:normal">${esc(b.address || 'No address')}</div>
+  <div class="tags">${b.tests.map((t) => `<span>${esc(t)}</span>`).join('')}${b.fasting ? '<span class="fast">Fasting</span>' : ''}${b.amount ? `<span class="${b.paid ? 'paid' : ''}">${rupee(b.amount)}${b.pay_mode ? ' ' + b.pay_mode.toUpperCase() : ''}${b.paid ? ' · paid' : ''}</span>` : ''}</div>
+  ${done ? '' : `<div class="step">${FLOW.slice(1).map((_, i) => `<span class="${i < idx ? 'd' : ''}"></span>`).join('')}</div>
+  <div class="acts">${b.phone ? `<a class="glass" href="tel:${esc(b.phone)}">${ICON.call}Call</a>` : ''}<a class="glass" href="${esc(mapLink(b))}" target="_blank" rel="noopener">${ICON.map}Map</a></div>
+  ${nx ? `<button class="btn pri sm" style="margin-top:10px" data-next="${b.id}">${nx[1]}</button>` : ''}`}</div>`;
+}
+async function advance(id) {
+  const b = S.bookings.find((x) => x.id === id); if (!b) return;
+  const nx = NEXT[b.status]; if (!nx) return;
+  if (nx[0] === 'collected' && b.amount && !b.paid) return paymentSheet(b);
+  await setStatus(b, nx[0]);
+}
+async function setStatus(b, st, extra = {}) {
+  try { await api(`/bookings/${b.id}/status`, { method: 'POST', body: { status: st, ...extra } }); toast(STATUS[st]); closeSheet(); load(true); } catch (e) { toast(e.message); }
+}
+function paymentSheet(b) {
+  let mode = b.pay_mode || 'cash';
+  openSheet(`<div class="shd"><h2>Payment for ${esc(b.name)}</h2></div><p style="color:var(--ink2);font-size:14px;margin:0 4px 12px">Amount: <b style="color:var(--ink)">${rupee(b.amount)}</b>. Did you collect it?</p>
+  <div class="toggle glass" id="pm"><button data-m="cash">Cash</button><button data-m="upi">UPI</button></div>
+  <button class="btn pri" style="margin-top:14px" id="pay-y">Collected · payment received</button>
+  <button class="btn sec glass" style="margin-top:8px" id="pay-n">Collected · not paid</button>`);
+  const pm = $('#pm'); const upd = () => pm.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.m === mode)); upd();
+  pm.onclick = (e) => { const x = e.target.closest('[data-m]'); if (x) { mode = x.dataset.m; upd(); } };
+  $('#pay-y').onclick = () => setStatus(b, 'collected', { paid: true, pay_mode: mode });
+  $('#pay-n').onclick = () => setStatus(b, 'collected', { paid: false });
+}
+
+/* ---------------- sheets ---------------- */
+function openSheet(html) {
+  closeSheet();
+  const s = document.createElement('div'); s.className = 'sheet';
+  s.innerHTML = `<div class="panel"><div class="grab"></div>${html}</div>`;
+  s.onclick = (e) => { if (e.target === s) closeSheet(); };
+  document.body.appendChild(s); document.body.style.overflow = 'hidden';
+  return s;
+}
+function closeSheet() { document.querySelectorAll('.sheet').forEach((s) => s.remove()); document.body.style.overflow = ''; }
+
+function accountSheet() {
+  openSheet(`<div class="shd"><h2>${esc(S.me.name)}</h2><button class="iconbtn glass" onclick="closeSheet()" aria-label="Close">${ICON.x}</button></div>
+  <div class="kv glass"><div><span>Role</span><b>${ROLE[S.me.role]}</b></div><div><span>Lab</span><b>${LAB}, Main Branch</b></div><div><span>Sync</span><b>${S.online ? 'Live' : 'Offline'}${S.lastLoad ? ' · ' + fmtTime(S.lastLoad) : ''}</b></div></div>
+  <button class="btn glass danger" id="lo">${ICON.out} Log out</button>`);
+  $('#lo').onclick = () => logout();
+}
+
+function waText(b) {
+  const lines = [`*Home collection*`, `Patient: ${b.name}${b.age || b.sex ? ` (${[b.age, b.sex].filter(Boolean).join('/')})` : ''}`, b.phone ? `Phone: ${b.phone}` : '', `Date: ${fmtDate(b.date)}, ${fmtSlot(b.slot)}`, b.address ? `Address: ${b.address}` : '', `Map: ${mapLink(b)}`, b.tests.length ? `Tests: ${b.tests.join(', ')}` : '', `Fasting: ${b.fasting ? 'Yes' : 'No'}`, b.amount ? `Amount: ${rupee(b.amount)}${b.pay_mode ? ' (' + b.pay_mode.toUpperCase() + ')' : ''}${b.paid ? ' - paid' : ''}` : '', b.notes ? `Note: ${b.notes}` : ''];
+  return lines.filter(Boolean).join('\n');
+}
+function patientText(b) {
+  let t = `Hello ${b.name}, this is ${LAB}, Kurnool. ${b.staff_name ? 'Our staff ' + b.staff_name : 'Our staff'} will come to collect your sample on ${fmtDate(b.date)} at ${fmtSlot(b.slot)}.`;
+  if (b.fasting) t += ' Please come fasting: no food for 10 to 12 hours before. You can drink plain water.';
+  return t;
+}
+
+function detailSheet(id) {
+  const b = S.bookings.find((x) => x.id === id); if (!b) return;
+  const desk = isDesk();
+  const nx = NEXT[b.status];
+  const times = [['On the way', b.onway_at], ['Collected', b.collected_at], ['Reached lab', b.reached_at]].filter((x) => x[1]);
+  openSheet(`<div class="shd"><h2>${esc(b.name)}</h2><span class="badge s-${b.status}">${STATUS[b.status]}</span><button class="iconbtn glass" onclick="closeSheet()" aria-label="Close">${ICON.x}</button></div>
+  <div class="kv glass">
+    <div><span>When</span><b>${fmtDate(b.date)}, ${fmtSlot(b.slot)}</b></div>
+    ${b.age || b.sex ? `<div><span>Age / sex</span><b>${esc([b.age, b.sex].filter(Boolean).join(' / '))}</b></div>` : ''}
+    ${b.phone ? `<div><span>Phone</span><b>${esc(b.phone)}</b></div>` : ''}
+    <div><span>Address</span><b>${esc(b.address || '—')}</b></div>
+    <div><span>Tests</span><b>${esc(b.tests.join(', ') || '—')}</b></div>
+    <div><span>Fasting</span><b>${b.fasting ? 'Yes' : 'No'}</b></div>
+    <div><span>Phlebotomist</span><b>${esc(b.staff_name || 'Not assigned')}</b></div>
+    ${b.amount ? `<div><span>Amount</span><b>${rupee(b.amount)}${b.pay_mode ? ' · ' + b.pay_mode.toUpperCase() : ''} · ${b.paid ? 'Paid' : 'Not paid'}</b></div>` : ''}
+    ${b.notes ? `<div><span>Note</span><b>${esc(b.notes)}</b></div>` : ''}
+    ${times.map(([l, t]) => `<div><span>${l}</span><b>${fmtTime(t)}</b></div>`).join('')}
+  </div>
+  <div class="acts" style="margin-bottom:8px">${b.phone ? `<a class="glass" href="tel:${esc(b.phone)}">${ICON.call}Call</a>` : ''}<a class="glass" href="${esc(mapLink(b))}" target="_blank" rel="noopener">${ICON.map}Map</a></div>
+  ${desk && b.staff_phone ? `<a class="btn wa sm" style="text-decoration:none;margin-bottom:8px" target="_blank" rel="noopener" href="https://wa.me/${waPhone(b.staff_phone)}?text=${encodeURIComponent(waText(b))}">${ICON.wa} Send to ${esc(b.staff_name.split(' ')[0])} on WhatsApp</a>` : ''}
+  ${desk && b.phone ? `<a class="btn glass sec sm" style="text-decoration:none;margin-bottom:8px" target="_blank" rel="noopener" href="https://wa.me/${waPhone(b.phone)}?text=${encodeURIComponent(patientText(b))}">${ICON.wa} Message patient${b.fasting ? ' (fasting reminder)' : ''}</a>` : ''}
+  ${nx && b.staff_id ? `<button class="btn pri" id="d-next">${nx[1]}</button>` : ''}
+  ${desk ? `<div class="btn-row"><button class="btn glass sec sm" id="d-edit">Edit</button>${b.status !== 'cancelled' ? `<button class="btn glass danger sm" id="d-cancel">Cancel visit</button>` : `<button class="btn glass sec sm" id="d-restore">Restore</button>`}</div>` : ''}
+  ${S.me.role === 'admin' ? `<button class="btn danger sm" id="d-del" style="margin-top:4px">Delete booking</button>` : ''}`);
+  const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
+  on('#d-next', () => advance(b.id));
+  on('#d-edit', () => bookingForm(b));
+  on('#d-cancel', () => confirmSheet(`Cancel ${b.name}'s visit?`, 'It stays in the list as cancelled.', 'Cancel visit', () => setStatus(b, 'cancelled')));
+  on('#d-restore', () => setStatus(b, b.staff_id ? 'assigned' : 'booked'));
+  on('#d-del', () => confirmSheet(`Delete ${b.name}'s booking?`, "This can't be undone. Use Cancel visit if you want to keep a record.", 'Delete', async () => { try { await api('/bookings/' + b.id, { method: 'DELETE' }); toast('Deleted'); closeSheet(); load(true); } catch (e) { toast(e.message); } }));
+}
+function confirmSheet(title, msg, label, fn) {
+  openSheet(`<div class="shd"><h2>${esc(title)}</h2></div><p style="color:var(--ink2);font-size:14px;margin:0 4px 14px;line-height:1.5">${esc(msg)}</p>
+  <button class="btn glass danger" id="c-y">${esc(label)}</button><button class="btn sec" id="c-n" style="margin-top:6px">Go back</button>`);
+  $('#c-y').onclick = fn; $('#c-n').onclick = closeSheet;
+}
+
+/* ---------------- booking form ---------------- */
+function bookingForm(b) {
+  const edit = !!b;
+  const f = b ? { ...b, tests: [...b.tests] } : { date: S.date < todayStr() ? todayStr() : S.date, slot: '07:00', name: '', age: '', sex: '', phone: '', address: '', map_url: '', tests: [], fasting: false, staff_id: '', amount: '', pay_mode: '', paid: false, notes: '' };
+  const phl = S.staff.filter((s) => s.role === 'phlebo' && (s.active || s.id === f.staff_id));
+  openSheet(`<div class="shd"><h2>${edit ? 'Edit booking' : 'New booking'}</h2><button class="iconbtn glass" onclick="closeSheet()" aria-label="Close">${ICON.x}</button></div>
+  <div class="fl">Patient</div>
+  <div class="field glass"><input id="f-name" placeholder="Patient name" autocomplete="off" value="${esc(f.name)}"></div>
+  <div class="two"><div class="field glass"><input id="f-age" inputmode="numeric" placeholder="Age" maxlength="3" value="${esc(f.age)}"><span class="aff">yrs</span></div>
+  <div class="toggle glass" id="f-sex">${['M', 'F', 'O'].map((x) => `<button data-v="${x}" class="${f.sex === x ? 'on' : ''}">${x}</button>`).join('')}</div></div>
+  <div class="field glass"><input id="f-phone" inputmode="tel" placeholder="Phone number" value="${esc(f.phone)}"></div>
+  <div class="area glass"><textarea id="f-addr" rows="2" placeholder="House no, street, area">${esc(f.address)}</textarea></div>
+  <div class="field glass"><input id="f-map" inputmode="url" placeholder="Google Maps link (optional)" value="${esc(f.map_url)}"></div>
+  <div class="fl">Tests</div>
+  <div class="testbox glass"><div class="tags" id="f-tests"></div><input id="f-tin" placeholder="Type a test and press Enter" autocomplete="off"><div class="sugg" id="f-sugg"></div></div>
+  <div class="fl">Date and time</div>
+  <div class="field glass"><input id="f-date" type="date" value="${esc(f.date)}"></div>
+  <div class="slots glass cap" id="f-slots">${SLOTS.map((s) => `<button data-s="${s}" class="${f.slot === s ? 'on' : ''}">${fmtSlot(s)}</button>`).join('')}</div>
+  <div class="fl">Fasting needed</div>
+  <div class="toggle glass" id="f-fast"><button data-v="1" class="${f.fasting ? 'on' : ''}">Yes</button><button data-v="0" class="${!f.fasting ? 'on' : ''}">No</button></div>
+  <div class="fl">Phlebotomist</div>
+  <div class="field glass"><select id="f-staff"><option value="">Not assigned yet</option>${phl.map((p) => `<option value="${p.id}" ${String(f.staff_id) === String(p.id) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select><span class="aff">▾</span></div>
+  ${phl.length ? '' : `<p style="font-size:12.5px;color:var(--ink2);margin:-2px 12px 6px">${S.me.role === 'admin' ? 'Add phlebotomists in the Staff tab first.' : 'Ask the admin to add phlebotomists.'}</p>`}
+  <div class="fl">Payment</div>
+  <div class="field glass"><span class="aff">₹</span><input id="f-amt" inputmode="decimal" placeholder="Amount" value="${f.amount || ''}"></div>
+  <div class="toggle glass" id="f-pm" style="margin-bottom:8px"><button data-v="cash" class="${f.pay_mode === 'cash' ? 'on' : ''}">Cash</button><button data-v="upi" class="${f.pay_mode === 'upi' ? 'on' : ''}">UPI</button></div>
+  <div class="toggle glass" id="f-paid"><button data-v="0" class="${!f.paid ? 'on' : ''}">Not paid yet</button><button data-v="1" class="${f.paid ? 'on' : ''}">Already paid</button></div>
+  <div class="fl">Note (optional)</div>
+  <div class="field glass"><input id="f-notes" placeholder="Landmark, special instructions" value="${esc(f.notes)}"></div>
+  <div class="err" id="f-err"></div>
+  <button class="btn pri" id="f-save">${edit ? 'Save changes' : 'Save booking'}</button>`);
+
+  const tagsEl = $('#f-tests'), tin = $('#f-tin'), sugg = $('#f-sugg');
+  const drawTests = () => {
+    tagsEl.innerHTML = f.tests.map((t, i) => `<button data-i="${i}" aria-label="Remove ${esc(t)}">${esc(t)} ✕</button>`).join('');
+    const q = tin.value.trim().toLowerCase();
+    sugg.innerHTML = COMMON_TESTS.filter((t) => !f.tests.includes(t) && (!q || t.toLowerCase().includes(q))).slice(0, q ? 8 : 10).map((t) => `<button data-t="${esc(t)}">+ ${esc(t)}</button>`).join('');
+  };
+  const addTest = (t) => { t = t.trim(); if (t && !f.tests.some((x) => x.toLowerCase() === t.toLowerCase())) f.tests.push(t); tin.value = ''; drawTests(); };
+  drawTests();
+  tagsEl.onclick = (e) => { const x = e.target.closest('[data-i]'); if (x) { f.tests.splice(+x.dataset.i, 1); drawTests(); } };
+  sugg.onclick = (e) => { const x = e.target.closest('[data-t]'); if (x) addTest(x.dataset.t); };
+  tin.oninput = drawTests;
+  tin.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addTest(tin.value.replace(',', '')); } };
+  const toggle = (sel, key, conv = (v) => v, allowOff) => { const el = $(sel); el.onclick = (e) => { const x = e.target.closest('[data-v]'); if (!x) return; const val = conv(x.dataset.v); const off = allowOff && f[key] === val; f[key] = off ? '' : val; el.querySelectorAll('button').forEach((y) => y.classList.toggle('on', !off && y === x)); }; };
+  toggle('#f-sex', 'sex', (v) => v, true); toggle('#f-fast', 'fasting', (v) => v === '1'); toggle('#f-pm', 'pay_mode', (v) => v, true); toggle('#f-paid', 'paid', (v) => v === '1');
+  const slots = $('#f-slots');
+  slots.onclick = (e) => { const x = e.target.closest('[data-s]'); if (!x) return; f.slot = x.dataset.s; slots.querySelectorAll('button').forEach((y) => y.classList.toggle('on', y === x)); };
+  requestAnimationFrame(() => { const on = slots.querySelector('.on'); if (on) slots.scrollLeft = on.offsetLeft - slots.clientWidth / 2 + on.offsetWidth / 2; });
+
+  $('#f-save').onclick = async () => {
+    if (tin.value.trim()) addTest(tin.value);
+    const body = { ...f, name: $('#f-name').value.trim(), age: $('#f-age').value.trim(), phone: $('#f-phone').value.trim(), address: $('#f-addr').value.trim(), map_url: $('#f-map').value.trim(), date: $('#f-date').value, staff_id: $('#f-staff').value, amount: $('#f-amt').value, notes: $('#f-notes').value.trim() };
+    const errEl = $('#f-err');
+    if (!body.name) return (errEl.textContent = 'Enter the patient name');
+    if (!body.date) return (errEl.textContent = 'Pick a date');
+    if (body.phone && body.phone.replace(/\D/g, '').length < 10) return (errEl.textContent = 'Phone number looks short');
+    if (body.map_url && !/^https?:\/\//i.test(body.map_url)) return (errEl.textContent = 'Map link should start with https://');
+    if (body.amount && isNaN(Number(body.amount))) return (errEl.textContent = 'Amount should be a number');
+    const btn = $('#f-save'); btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      await api(edit ? '/bookings/' + b.id : '/bookings', { method: edit ? 'PUT' : 'POST', body });
+      toast(edit ? 'Booking updated' : 'Booking saved'); closeSheet();
+      if (S.view !== 'today') setView('today');
+      S.date = body.date; load(true);
+    } catch (e) { errEl.textContent = e.message; btn.disabled = false; btn.textContent = edit ? 'Save changes' : 'Save booking'; }
+  };
+}
+
+/* ---------------- calendar ---------------- */
+async function viewCalendar(v) {
+  const start = todayStr(), days = 14;
+  v.innerHTML = `<div class="sec-h" style="margin-top:14px">Next 2 weeks</div><div id="cal"><div class="empty">Loading…</div></div>`;
+  try {
+    const list = await api(`/bookings?from=${start}&to=${addDays(start, days - 1)}`);
+    let html = '';
+    for (let i = 0; i < days; i++) {
+      const d = addDays(start, i), items = list.filter((b) => b.date === d && b.status !== 'cancelled');
+      const un = items.filter((b) => !b.staff_id).length;
+      html += `<button class="lrow glass" data-d="${d}"><div class="av">${new Date(d + 'T12:00').getDate()}</div><div style="flex:1;min-width:0"><div class="nm">${dayWord(d) || fmtDate(d)}</div><div class="sub" style="margin-top:1px">${items.length ? items.length + ' visit' + (items.length > 1 ? 's' : '') + (un ? ` · ${un} unassigned` : '') : 'No visits'}</div></div><span class="cnt rec">${items.length}</span></button>`;
+    }
+    $('#cal').innerHTML = html;
+    $('#cal').onclick = (e) => { const r = e.target.closest('[data-d]'); if (!r) return; S.date = r.dataset.d; S.filter = 'all'; setView('today'); };
+  } catch (e) { $('#cal').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+
+/* ---------------- reports ---------------- */
+let repRange = 'today';
+async function viewReports(v) {
+  const t = todayStr(); const d = new Date();
+  const ranges = { today: [t, t, 'Today'], week: [addDays(t, -((d.getDay() + 6) % 7)), t, 'This week'], month: [t.slice(0, 8) + '01', t, 'This month'], last: [todayStr(new Date(d.getFullYear(), d.getMonth() - 1, 1)), todayStr(new Date(d.getFullYear(), d.getMonth(), 0)), 'Last month'] };
+  const [from, to] = ranges[repRange];
+  v.innerHTML = `<div class="seg glass cap" id="rr" style="margin-top:12px">${Object.entries(ranges).map(([k, r]) => `<button data-r="${k}" class="${repRange === k ? 'on' : ''}">${r[2]}</button>`).join('')}</div><div id="rep"><div class="empty">Loading…</div></div>`;
+  $('#rr').onclick = (e) => { const b = e.target.closest('[data-r]'); if (b) { repRange = b.dataset.r; viewReports(v); } };
+  try {
+    const r = await api(`/reports?from=${from}&to=${to}`);
+    const n = (s) => (r.byStatus.find((x) => x.status === s) || { n: 0 }).n;
+    const total = r.byStatus.reduce((a, x) => a + (x.status === 'cancelled' ? 0 : x.n), 0);
+    const done = n('collected') + n('reached');
+    const pending = n('booked') + n('assigned') + n('onway');
+    const cash = r.byPay.reduce((a, x) => a + (x.total || 0), 0);
+    const maxStaff = Math.max(1, ...r.byStaff.map((x) => x.n));
+    $('#rep').innerHTML = `<div class="stats" style="grid-template-columns:repeat(2,1fr)"><div class="st glass"><b>${total}</b><small>Visits</small></div><div class="st glass"><b>${done}</b><small>Collected</small></div><div class="st glass"><b>${pending}</b><small>Pending</small></div><div class="st glass"><b>${n('cancelled')}</b><small>Cancelled</small></div></div>
+    <div class="sec-h">By phlebotomist</div>
+    ${r.byStaff.length ? r.byStaff.map((s) => `<div class="card glass"><div class="row"><span class="nm">${esc(s.name)}</span><span class="badge s-collected">${s.done}/${s.n} done</span></div><div class="bar"><i style="width:${Math.round((s.n / maxStaff) * 100)}%"></i></div></div>`).join('') : '<div class="empty" style="padding:16px">No visits in this period</div>'}
+    <div class="sec-h">Money received</div>
+    <div class="kv glass">${r.byPay.length ? r.byPay.map((p) => `<div><span>${esc(p.mode === 'upi' ? 'UPI' : p.mode[0].toUpperCase() + p.mode.slice(1))} · ${p.n}</span><b>${rupee(p.total)}</b></div>`).join('') : ''}<div><span>Total</span><b>${rupee(cash)}</b></div></div>
+    <div class="sec-h">Sample transit time</div>
+    <div class="kv glass"><div><span>Average, collected → reached lab</span><b>${r.avgTransitMin == null ? '—' : Math.round(r.avgTransitMin) + ' min'}</b></div></div>`;
+  } catch (e) { $('#rep').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+
+/* ---------------- staff (admin) ---------------- */
+async function viewStaff(v) {
+  v.innerHTML = `<div style="margin-top:12px"><button class="btn pri sm" id="s-add">${ICON.plus} Add staff</button></div><div id="sl" style="margin-top:12px"><div class="empty">Loading…</div></div>`;
+  $('#s-add').onclick = () => staffForm();
+  try {
+    S.staff = await api('/staff');
+    $('#sl').innerHTML = S.staff.map((s) => `<button class="lrow glass" data-id="${s.id}" style="${s.active ? '' : 'opacity:.55'}"><div class="av">${esc(initials(s.name))}</div><div style="flex:1;min-width:0"><div class="nm">${esc(s.name)}${s.id === S.me.id ? ' (you)' : ''}</div><div class="sub" style="margin-top:1px">${ROLE[s.role]}${s.phone ? ' · ' + esc(s.phone) : ''}${s.active ? '' : ' · inactive'}</div></div><span style="color:var(--ink3)">${ICON.right.replace('<svg', '<svg width="18" height="18"')}</span></button>`).join('');
+    $('#sl').onclick = (e) => { const r = e.target.closest('[data-id]'); if (r) staffForm(S.staff.find((s) => s.id === +r.dataset.id)); };
+  } catch (e) { $('#sl').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+function staffForm(s) {
+  const edit = !!s; const self = edit && s.id === S.me.id;
+  let role = s ? s.role : 'phlebo', active = s ? !!s.active : true;
+  openSheet(`<div class="shd"><h2>${edit ? 'Edit staff' : 'Add staff'}</h2><button class="iconbtn glass" onclick="closeSheet()" aria-label="Close">${ICON.x}</button></div>
+  <div class="fl">Name</div><div class="field glass"><input id="sf-name" value="${esc(s?.name || '')}" placeholder="Full name"></div>
+  <div class="fl">WhatsApp number</div><div class="field glass"><input id="sf-phone" inputmode="tel" value="${esc(s?.phone || '')}" placeholder="Used to send visit details"></div>
+  ${self ? '' : `<div class="fl">Role</div><div class="toggle glass" id="sf-role">${Object.entries(ROLE).map(([k, l]) => `<button data-v="${k}" class="${role === k ? 'on' : ''}">${l}</button>`).join('')}</div>`}
+  <div class="fl">${edit ? 'New 4-digit PIN (leave empty to keep)' : '4-digit PIN'}</div><div class="field glass"><input id="sf-pin" inputmode="numeric" maxlength="4" type="password" placeholder="••••"></div>
+  ${edit && !self ? `<div class="fl">Status</div><div class="toggle glass" id="sf-act"><button data-v="1" class="${active ? 'on' : ''}">Active</button><button data-v="0" class="${!active ? 'on' : ''}">Inactive</button></div>` : ''}
+  <div class="err" id="sf-err"></div><button class="btn pri" id="sf-save">${edit ? 'Save' : 'Add staff'}</button>`);
+  const tg = (id, fn) => { const el = $(id); if (el) el.onclick = (e) => { const x = e.target.closest('[data-v]'); if (!x) return; fn(x.dataset.v); el.querySelectorAll('button').forEach((y) => y.classList.toggle('on', y === x)); }; };
+  tg('#sf-role', (v) => (role = v)); tg('#sf-act', (v) => (active = v === '1'));
+  $('#sf-save').onclick = async () => {
+    const body = { name: $('#sf-name').value.trim(), phone: $('#sf-phone').value.trim(), role, active };
+    const pin = $('#sf-pin').value; const errEl = $('#sf-err');
+    if (!body.name) return (errEl.textContent = 'Enter a name');
+    if (!edit || pin) { if (!/^\d{4}$/.test(pin)) return (errEl.textContent = 'PIN must be 4 digits'); body.pin = pin; }
+    try { await api(edit ? '/staff/' + s.id : '/staff', { method: edit ? 'PUT' : 'POST', body }); toast(edit ? 'Saved' : 'Staff added'); closeSheet(); if (self) { S.me.name = body.name; localStorage.setItem('hc_me', JSON.stringify(S.me)); } viewStaff($('#view')); }
+    catch (e) { errEl.textContent = e.message; }
+  };
+}
+
+boot();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body>
+</html>
