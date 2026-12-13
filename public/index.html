@@ -120,9 +120,7 @@ button{border:0;background:none;cursor:pointer}
 .nav button{flex:1;height:100%;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;color:var(--ink);gap:2px;position:relative;z-index:1;transition:color .25s}
 .nav button.on{color:var(--sky2);font-weight:600}
 .nav svg{width:21px;height:21px}
-.nav .ind{position:absolute;top:5px;bottom:5px;left:5px;border-radius:999px;background:var(--skyt);box-shadow:var(--recs);transition:transform .3s cubic-bezier(.3,1.3,.5,1),width .3s}
-.nav .ind.stretch{animation:stretch .3s ease}
-@keyframes stretch{40%{transform:var(--from) scaleX(1.25)}}
+.nav .ind{position:absolute;top:5px;bottom:5px;left:0;width:0;border-radius:999px;background:var(--skyt);box-shadow:var(--recs);pointer-events:none;will-change:transform,width}
 
 /* forms */
 .fl{font-size:12px;font-weight:600;color:var(--ink2);margin:12px 0 6px 12px}
@@ -406,12 +404,17 @@ function renderMain() {
   if (nav) { nav.onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; setView(b.dataset.v); }; requestAnimationFrame(() => moveInd(false)); }
   renderView();
 }
+let indCur = null;
 function moveInd(anim) {
-  const ind = $('#ind'), on = $('.nav button.on'); if (!ind || !on) return;
-  const x = on.offsetLeft - 5; ind.style.width = on.offsetWidth + 'px';
-  ind.style.setProperty('--from', `translateX(${x}px)`); ind.style.transform = `translateX(${x}px)`;
-  if (anim) { ind.classList.remove('stretch'); void ind.offsetWidth; ind.classList.add('stretch'); }
+  const ind = $('#ind'), on = $('.nav button.on'); if (!ind || !on || !on.offsetWidth) return;
+  const r = { x: on.offsetLeft, w: on.offsetWidth }, a = anim && ind.isConnected ? indCur : null;
+  ind.style.width = r.w + 'px'; ind.style.transform = `translateX(${r.x}px)`; indCur = r;
+  if (a && (a.x !== r.x) && ind.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const L = Math.min(a.x, r.x), R = Math.max(a.x + a.w, r.x + r.w), mw = Math.min(R - L, Math.max(a.w, r.w) * 1.6), mx = (a.x + a.w / 2 + r.x + r.w / 2) / 2 - mw / 2;
+    ind.animate([{ transform: `translateX(${a.x}px)`, width: a.w + 'px' }, { transform: `translateX(${mx}px)`, width: mw + 'px', offset: 0.45 }, { transform: `translateX(${r.x}px)`, width: r.w + 'px' }], { duration: 340, easing: 'cubic-bezier(.25,.8,.3,1)' });
+  }
 }
+addEventListener('resize', () => moveInd(false));
 function setView(v) {
   S.view = v; document.querySelectorAll('.nav button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); moveInd(true);
   const fab = $('#fab'); if (fab) fab.classList.toggle('hidden', v === 'staff' || v === 'reports');
