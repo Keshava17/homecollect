@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#eaf5fd" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111a23" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,7 +33,13 @@
   --blob1:#1b3346;--blob2:#252640;--blob3:#16313a;--blob4:#2c2230;
 }}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+input,select,textarea{-webkit-user-select:text;user-select:text;font-size:16px}
+.panel,.msheet,.seg,.slots{overscroll-behavior:contain}
+::-webkit-scrollbar{width:8px;height:0}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#e0f2fe,#bae6fd 50%,#93d5f8);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);
   background-image:radial-gradient(circle at 12% 8%,var(--blob1) 0,transparent 45%),radial-gradient(circle at 92% 22%,var(--blob2) 0,transparent 42%),radial-gradient(circle at 18% 88%,var(--blob3) 0,transparent 45%),radial-gradient(circle at 88% 92%,var(--blob4) 0,transparent 40%);
   background-attachment:fixed;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
@@ -61,6 +67,12 @@ button{border:0;background:none;cursor:pointer}
 
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}
 .st{border-radius:20px;padding:9px 4px;text-align:center}.st b{display:block;font-size:19px}.st small{font-size:10.5px;color:var(--ink2)}
+.gt{position:relative;overflow:hidden;border-radius:20px;padding:10px 6px 9px;text-align:center;color:#fff;background:linear-gradient(140deg,var(--a),var(--b));box-shadow:0 8px 16px color-mix(in srgb,var(--b) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.4)}
+.gt::after{content:"";position:absolute;inset:0 0 55% 0;background:linear-gradient(rgba(255,255,255,.22),transparent);pointer-events:none}
+.gt .gi{width:28px;height:28px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.28);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 2px 5px rgba(0,0,0,.12)}
+.gt .gi svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gt b{display:block;font-size:20px;line-height:1.15}.gt small{display:block;font-size:10.5px;font-weight:600;opacity:.95;letter-spacing:.2px}
+.g1{--a:#38bdf8;--b:#0284c7}.g2{--a:#fbbf24;--b:#f97316}.g3{--a:#2dd4bf;--b:#0d9488}.g4{--a:#a78bfa;--b:#7c3aed}.g5{--a:#f472b6;--b:#db2777}
 
 .seg{display:flex;padding:4px;gap:4px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none;position:relative}
 .seg::-webkit-scrollbar{display:none}
@@ -252,6 +264,15 @@ const STATUS = { booked: 'Booked', assigned: 'Assigned', onway: 'On the way', co
 const FLOW = ['assigned', 'onway', 'collected', 'reached'];
 const ROLE = { admin: 'Admin', frontdesk: 'Front desk', phlebo: 'Phlebotomist' };
 const COMMON_TESTS = ['CBC', 'FBS', 'PPBS', 'RBS', 'HbA1c', 'Lipid profile', 'LFT', 'RFT', 'Thyroid profile', 'TSH', 'Vitamin D', 'Vitamin B12', 'ESR', 'CRP', 'Urine routine', 'Serum electrolytes', 'Uric acid', 'Iron studies', 'Dengue NS1', 'Widal', 'Calcium', 'Creatinine'];
+const TI = {
+  total: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>',
+  way: '<svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M10 9l-2-3h-2"/></svg>',
+  done: '<svg viewBox="0 0 24 24"><path d="M9 3v6L4.5 18a2 2 0 001.8 3h11.4a2 2 0 001.8-3L15 9V3M8 3h8"/><path d="M8 15h8"/></svg>',
+  user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>',
+  todo: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+};
+const tile = (g, icon, n, label) => `<div class="gt ${g}"><div class="gi">${icon}</div><b>${n}</b><small>${label}</small></div>`;
 const KURNOOL = [15.8281, 78.0373];
 const DARK = matchMedia('(prefers-color-scheme: dark)').matches;
 const PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -439,8 +460,7 @@ function viewBoard(v) {
   const shown = S.filter === 'all' ? list : S.filter === 'none' ? list.filter((b) => !b.staff_id) : list.filter((b) => String(b.staff_id) === S.filter);
   const c = (f) => live.filter(f).length;
   v.innerHTML = pushBanner() + dateNav() + `
-  <div class="stats"><div class="st glass"><b>${live.length}</b><small>Total</small></div><div class="st glass"><b>${c((b) => b.status === 'onway')}</b><small>On way</small></div>
-  <div class="st glass"><b>${c((b) => b.status === 'collected' || b.status === 'reached')}</b><small>Collected</small></div><div class="st glass"><b>${c((b) => !b.staff_id)}</b><small>Unassigned</small></div></div>
+  <div class="stats">${tile('g1', TI.total, live.length, 'Total')}${tile('g2', TI.way, c((b) => b.status === 'onway'), 'On way')}${tile('g3', TI.done, c((b) => b.status === 'collected' || b.status === 'reached'), 'Collected')}${tile('g4', TI.user, c((b) => !b.staff_id), 'Unassigned')}</div>
   <div class="seg glass cap" id="flt"><button data-f="all" class="${S.filter === 'all' ? 'on' : ''}">All</button>${phl.map((p) => `<button data-f="${p.id}" class="${S.filter === String(p.id) ? 'on' : ''}">${esc(p.name.split(' ')[0])}</button>`).join('')}<button data-f="none" class="${S.filter === 'none' ? 'on' : ''}">Unassigned</button></div>
   <div id="cards">${shown.length ? shown.map(cardHTML).join('') : `<div class="empty"><b>No visits ${S.filter === 'all' ? 'booked' : 'here'}</b>${S.filter === 'all' ? 'Tap "+ Booking" to add a home collection.' : ''}</div>`}</div>`;
   wireDateNav(v); wireBanner(v);
@@ -460,7 +480,7 @@ function viewPhlebo(v) {
   const list = S.bookings;
   const open = list.filter((b) => !['reached', 'cancelled'].includes(b.status));
   const rest = list.filter((b) => ['reached', 'cancelled'].includes(b.status));
-  v.innerHTML = pushBanner() + dateNav() + `<div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="st glass"><b>${list.filter((b) => b.status !== 'cancelled').length}</b><small>My visits</small></div><div class="st glass"><b>${open.length}</b><small>To do</small></div><div class="st glass"><b>${list.filter((b) => b.status === 'reached').length}</b><small>Done</small></div></div>
+  v.innerHTML = pushBanner() + dateNav() + `<div class="stats" style="grid-template-columns:repeat(3,1fr)">${tile('g1', TI.total, list.filter((b) => b.status !== 'cancelled').length, 'My visits')}${tile('g2', TI.todo, open.length, 'To do')}${tile('g3', TI.done, list.filter((b) => b.status === 'reached').length, 'Done')}</div>
   <div id="cards">${list.length ? [...open, ...rest].map(phleboCard).join('') : '<div class="empty"><b>No visits for this day</b>New visits appear here when the front desk assigns them to you.</div>'}</div>`;
   wireDateNav(v); wireBanner(v);
   $('#cards').onclick = (e) => {
@@ -690,7 +710,7 @@ async function viewReports(v) {
     const pending = n('booked') + n('assigned') + n('onway');
     const cash = r.byPay.reduce((a, x) => a + (x.total || 0), 0);
     const maxStaff = Math.max(1, ...r.byStaff.map((x) => x.n));
-    $('#rep').innerHTML = `<div class="stats" style="grid-template-columns:repeat(2,1fr)"><div class="st glass"><b>${total}</b><small>Visits</small></div><div class="st glass"><b>${done}</b><small>Collected</small></div><div class="st glass"><b>${pending}</b><small>Pending</small></div><div class="st glass"><b>${n('cancelled')}</b><small>Cancelled</small></div></div>
+    $('#rep').innerHTML = `<div class="stats" style="grid-template-columns:repeat(2,1fr)">${tile('g1', TI.total, total, 'Visits')}${tile('g3', TI.done, done, 'Collected')}${tile('g2', TI.todo, pending, 'Pending')}${tile('g5', TI.x, n('cancelled'), 'Cancelled')}</div>
     <div class="sec-h">By phlebotomist</div>
     ${r.byStaff.length ? r.byStaff.map((s) => `<div class="card glass"><div class="row"><span class="nm">${esc(s.name)}</span><span class="badge s-collected">${s.done}/${s.n} done</span></div><div class="bar"><i style="width:${Math.round((s.n / maxStaff) * 100)}%"></i></div></div>`).join('') : '<div class="empty" style="padding:16px">No visits in this period</div>'}
     <div class="sec-h">Money received</div>
@@ -912,6 +932,8 @@ function staffForm(s) {
 }
 
 navigator.serviceWorker?.addEventListener('message', (e) => { const u = e.data && e.data.open; if (!u || !S.token) return; const q = new URL(u, location.origin).searchParams; if (q.get('date')) { S.date = q.get('date'); if (S.view !== 'today') setView('today'); else load(); } if (q.get('track')) openTrack(+q.get('track')); });
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('dblclick', (e) => { if (!e.target.closest('input,textarea,.leaflet-container')) e.preventDefault(); }, { passive: false });
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
