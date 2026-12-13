@@ -9,6 +9,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HomeCollect">
+<script>
+/* iOS Home Screen bug: at launch the viewport is ~60px short, so bottom-pinned bars float up until the first tap.
+   In the installed app (portrait) we pin them from the top using the real screen height instead. */
+(function(){var d=document.documentElement;function fix(){var sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,pt=matchMedia('(orientation: portrait)').matches,h=screen.height;
+if(sa&&pt&&/iP(hone|od)/.test(navigator.userAgent)&&h>=innerHeight){d.style.setProperty('--sh',h+'px');d.classList.add('pwa')}else d.classList.remove('pwa')}
+fix();addEventListener('resize',fix);addEventListener('orientationchange',fix);addEventListener('pageshow',fix)})();
+</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="icon" href="/icons/icon-192.png">
@@ -232,6 +239,10 @@ button{border:0;background:none;cursor:pointer}
 @keyframes mpulse{0%{box-shadow:0 0 0 0 rgba(30,155,230,.5)}70%{box-shadow:0 0 0 16px rgba(30,155,230,0)}100%{box-shadow:0 0 0 0 rgba(30,155,230,0)}}
 .mk-o{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #8aa0b1}
 .sharebar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(92%,440px);z-index:45;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
+html.pwa .nav{bottom:auto;top:calc(var(--sh) - max(16px,env(safe-area-inset-bottom)));transform:translate(-50%,-100%)}
+html.pwa .sharebar{bottom:auto;top:calc(var(--sh) - max(16px,env(safe-area-inset-bottom)));transform:translate(-50%,-100%)}
+html.pwa .fab{bottom:auto;top:calc(var(--sh) - max(16px,env(safe-area-inset-bottom)) - 70px);transform:translateY(-100%)}
+html.pwa .toast{bottom:auto;top:calc(var(--sh) - max(16px,env(safe-area-inset-bottom)) - 132px);transform:translate(-50%,-100%)}
 .sharebar .pdot{color:#2fbf71;flex:none}
 .sharebar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sharebar button{height:38px;padding:0 14px;border-radius:999px;font-weight:700;color:#fff;background:linear-gradient(180deg,#5cc4ff,#1491e0)}
