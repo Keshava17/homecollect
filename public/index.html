@@ -135,9 +135,10 @@ button{border:0;background:none;cursor:pointer}
 .toggle{display:flex;padding:4px;gap:4px;border-radius:999px}
 .toggle button{flex:1;height:38px;border-radius:999px;font-weight:600;font-size:14px;color:var(--ink2)}
 .toggle button.on{background:var(--skyt);box-shadow:var(--recs);color:var(--sky2)}
-.slots{display:flex;gap:6px;overflow-x:auto;padding:4px;margin-bottom:8px;scrollbar-width:none}
+.slots{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 18px) / 4);gap:6px;overflow-x:auto;padding:4px;margin-bottom:8px;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding:0 4px}
+.slotwrap{border-radius:999px;margin-bottom:8px}.slotwrap .slots{margin:0}
 .slots::-webkit-scrollbar{display:none}
-.slots button{flex:none;padding:9px 13px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.slots button{scroll-snap-align:start;padding:9px 0;text-align:center;white-space:nowrap;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--ink2)}
 .slots button.on{background:var(--skyt);box-shadow:var(--recs);color:var(--sky2)}
 .testbox{border-radius:24px;padding:10px 12px;margin-bottom:8px}
 .testbox .tags{margin:0 0 6px}
@@ -301,7 +302,7 @@ const S = { token: localStorage.getItem('hc_token') || '', me: JSON.parse(localS
 
 function todayStr(d = new Date()) { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10); }
 function addDays(ds, n) { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return todayStr(d); }
-function fmtDate(ds, long) { const d = new Date(ds + 'T12:00:00'); return d.toLocaleDateString('en-IN', long ? { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' }); }
+function fmtDate(ds, long) { const d = new Date(ds + 'T12:00:00'); const t = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }); return long ? `${t} ${d.getFullYear()}` : t; }
 function fmtSlot(t) { if (!t) return ''; let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${String(m).padStart(2, '0')} ${ap}`; }
 function fmtTime(ms) { return ms ? new Date(ms).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : ''; }
 function rupee(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
@@ -642,8 +643,8 @@ function bookingForm(b) {
   <div class="fl">Tests</div>
   <div class="testbox glass"><div class="tags" id="f-tests"></div><input id="f-tin" placeholder="Search test name" autocomplete="off"><div class="sugg" id="f-sugg"></div></div>
   <div class="fl">Date and time</div>
-  <div class="field glass"><input id="f-date" type="date" value="${esc(f.date)}"></div>
-  <div class="slots glass cap" id="f-slots">${SLOTS.map((s) => `<button data-s="${s}" class="${f.slot === s ? 'on' : ''}">${fmtSlot(s)}</button>`).join('')}</div>
+  <div class="field glass" style="position:relative"><span id="f-date-t" style="flex:1;font-size:16px">${fmtDate(f.date, true)}</span>${ICON.cal.replace('<svg', '<svg width="19" height="19" style="flex:none;color:var(--sky2)"')}<input id="f-date" type="date" value="${esc(f.date)}" style="position:absolute;inset:0;opacity:0;width:100%;height:100%" aria-label="Visit date"></div>
+  <div class="slotwrap glass"><div class="slots" id="f-slots">${SLOTS.map((s) => `<button data-s="${s}" class="${f.slot === s ? 'on' : ''}">${fmtSlot(s)}</button>`).join('')}</div></div>
   <div class="fl">Fasting needed</div>
   <div class="toggle glass" id="f-fast"><button data-v="1" class="${f.fasting ? 'on' : ''}">Yes</button><button data-v="0" class="${!f.fasting ? 'on' : ''}">No</button></div>
   <div class="fl">Phlebotomist</div>
@@ -677,9 +678,10 @@ function bookingForm(b) {
   tin.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addTest(tin.value.replace(',', '')); } };
   const toggle = (sel, key, conv = (v) => v, allowOff) => { const el = $(sel); el.onclick = (e) => { const x = e.target.closest('[data-v]'); if (!x) return; const val = conv(x.dataset.v); const off = allowOff && f[key] === val; f[key] = off ? '' : val; el.querySelectorAll('button').forEach((y) => y.classList.toggle('on', !off && y === x)); }; };
   toggle('#f-sex', 'sex', (v) => v, true); toggle('#f-fast', 'fasting', (v) => v === '1'); toggle('#f-pm', 'pay_mode', (v) => v, true); toggle('#f-paid', 'paid', (v) => v === '1');
+  $('#f-date').onchange = (e) => { if (e.target.value) $('#f-date-t').textContent = fmtDate(e.target.value, true); };
   const slots = $('#f-slots');
   slots.onclick = (e) => { const x = e.target.closest('[data-s]'); if (!x) return; f.slot = x.dataset.s; slots.querySelectorAll('button').forEach((y) => y.classList.toggle('on', y === x)); };
-  requestAnimationFrame(() => { const on = slots.querySelector('.on'); if (on) slots.scrollLeft = on.offsetLeft - slots.clientWidth / 2 + on.offsetWidth / 2; });
+  requestAnimationFrame(() => { const on = slots.querySelector('.on'); if (on) slots.scrollLeft = Math.max(0, on.offsetLeft - on.offsetWidth - 6 - 4); });
 
   $('#f-save').onclick = async () => {
     if (tin.value.trim()) addTest(tin.value);
