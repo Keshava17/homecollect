@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="icon" href="/icons/icon-192.png">
 <title>HomeCollect</title>
+<script src="/tests.js"></script>
 <style>
 :root{
   --bg:#f2f8fd;--ink:#14324a;--ink2:#557891;--ink3:#7d99ad;
@@ -261,7 +262,25 @@ const ICON = {
 const STATUS = { booked: 'Booked', assigned: 'Assigned', onway: 'On the way', collected: 'Collected', reached: 'Reached lab', cancelled: 'Cancelled' };
 const FLOW = ['assigned', 'onway', 'collected', 'reached'];
 const ROLE = { admin: 'Admin', frontdesk: 'Front desk', phlebo: 'Phlebotomist' };
-const COMMON_TESTS = ['CBC', 'FBS', 'PPBS', 'RBS', 'HbA1c', 'Lipid profile', 'LFT', 'RFT', 'Thyroid profile', 'TSH', 'Vitamin D', 'Vitamin B12', 'ESR', 'CRP', 'Urine routine', 'Serum electrolytes', 'Uric acid', 'Iron studies', 'Dengue NS1', 'Widal', 'Calcium', 'Creatinine'];
+const ALL_TESTS = window.LAB_TESTS || [];
+const POPULAR = ['Complete Blood Picture (CBP-5 PART)', 'Glucose - Fasting', 'Glucose - PPBS/PLBS', 'Glucose - Random', 'Glycosylated Hemoglobin (GHb/HBA1c)', 'Lipid profile', 'Liver Function Tests', 'Kidney Function Test-2 (Bl.Urea, Creatinine, s.uric acid)', 'Thyroid Profile (TT3,TT4,TSH)', 'Complete Urine Analysis (CUE)', 'Vitamin D (25-Hydroxy Vitamin D)', 'Vitamin - B12'].filter((t) => ALL_TESTS.includes(t));
+const normT = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const ALIAS = { fbs: 'Glucose - Fasting', ppbs: 'Glucose - PPBS/PLBS', plbs: 'Glucose - PPBS/PLBS', rbs: 'Glucose - Random', grbs: 'Glucose - Random', cbc: 'Complete Blood Picture (CBP-5 PART)', lft: 'Liver Function Tests', rft: 'Kidney Function Test-2 (Bl.Urea, Creatinine, s.uric acid)', kft: 'Kidney Function Test-2 (Bl.Urea, Creatinine, s.uric acid)', tft: 'Thyroid Profile (TT3,TT4,TSH)', cue: 'Complete Urine Analysis (CUE)', urine: 'Complete Urine Analysis (CUE)', hb: 'Hemoglobin', sugar: 'Glucose - Random', tsh: 'Thyroid Stimulating Hormone (TSH)', vitd: 'Vitamin D (25-Hydroxy Vitamin D)', b12: 'Vitamin - B12', ra: 'Rheumatoid Factor (RA test) titres', crp: 'C-Reactive Protein (CRP)', esr: 'Erythrocyte Sedimentation Rate (ESR)', psa: 'Prostate Specific Antigen (Total)', upt: 'Pregnancy Test', ns1: 'Dengue NS1, IgM, IgG RAPID TEST' };
+function findTests(q, skip) {
+  const words = normT(q).split(' ').filter(Boolean);
+  if (!words.length) return [];
+  const scored = [];
+  const al = ALIAS[words.join('')];
+  if (al && ALL_TESTS.includes(al) && !skip.includes(al)) scored.push([-1, 0, al]);
+  for (const t of ALL_TESTS) {
+    if (skip.includes(t) || t === al) continue;
+    const n = normT(t), parts = n.split(' ');
+    if (!words.every((w) => parts.some((p) => p.startsWith(w)) || (w.length >= 3 && n.includes(w)))) continue;
+    const starts = n.startsWith(words[0]) ? 0 : n.split(' ').some((p) => p.startsWith(words[0])) ? 1 : 2;
+    scored.push([starts, n.length, t]);
+  }
+  return scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 12).map((x) => x[2]);
+}
 const TI = {
   total: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>',
   way: '<svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M10 9l-2-3h-2"/></svg>',
@@ -621,7 +640,7 @@ function bookingForm(b) {
   <button class="field glass" id="f-pin" type="button" style="width:100%;text-align:left">${ICON.map.replace('<svg', '<svg width="19" height="19" style="flex:none;color:var(--sky2)"')}<span id="f-pin-t" style="flex:1">Set house pin on map</span><span class="aff">›</span></button>
   <div class="field glass"><input id="f-map" inputmode="url" placeholder="Google Maps link (optional)" value="${esc(f.map_url)}"></div>
   <div class="fl">Tests</div>
-  <div class="testbox glass"><div class="tags" id="f-tests"></div><input id="f-tin" placeholder="Type a test and press Enter" autocomplete="off"><div class="sugg" id="f-sugg"></div></div>
+  <div class="testbox glass"><div class="tags" id="f-tests"></div><input id="f-tin" placeholder="Search test name" autocomplete="off"><div class="sugg" id="f-sugg"></div></div>
   <div class="fl">Date and time</div>
   <div class="field glass"><input id="f-date" type="date" value="${esc(f.date)}"></div>
   <div class="slots glass cap" id="f-slots">${SLOTS.map((s) => `<button data-s="${s}" class="${f.slot === s ? 'on' : ''}">${fmtSlot(s)}</button>`).join('')}</div>
@@ -647,7 +666,8 @@ function bookingForm(b) {
   const drawTests = () => {
     tagsEl.innerHTML = f.tests.map((t, i) => `<button data-i="${i}" aria-label="Remove ${esc(t)}">${esc(t)} ✕</button>`).join('');
     const q = tin.value.trim().toLowerCase();
-    sugg.innerHTML = COMMON_TESTS.filter((t) => !f.tests.includes(t) && (!q || t.toLowerCase().includes(q))).slice(0, q ? 8 : 10).map((t) => `<button data-t="${esc(t)}">+ ${esc(t)}</button>`).join('');
+    const hits = findTests(q, f.tests);
+    sugg.innerHTML = hits.map((t) => `<button data-t="${esc(t)}">+ ${esc(t)}</button>`).join('') + (q && !hits.length ? '<span style="font-size:12.5px;color:var(--ink3);padding:4px">Not in the list. Press Enter to add it anyway.</span>' : '');
   };
   const addTest = (t) => { t = t.trim(); if (t && !f.tests.some((x) => x.toLowerCase() === t.toLowerCase())) f.tests.push(t); tin.value = ''; drawTests(); };
   drawTests();
