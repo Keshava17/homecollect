@@ -13,10 +13,15 @@
 <path d="M116 282h170l40-70h44" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M352 212l30 116" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
 <!-- handle -->
-<path d="M352 212l-10-62" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
-<path d="M312 146h60" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
-<path d="M312 146h20" stroke="#0b3f6b" stroke-width="18" stroke-linecap="round"/>
-<circle cx="376" cy="182" r="13" fill="#ffe27a" stroke="#fff" stroke-width="6"/>
+<path d="M352 214l-12-66" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
+<path d="M341 150 C 330 134 314 126 290 124" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+<path d="M306 125 C 298 124 292 124 286 124" fill="none" stroke="#0b3f6b" stroke-width="18" stroke-linecap="round"/>
+<path d="M344 150 C 352 136 366 130 380 132" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".85"/>
+<!-- headlight cowl -->
+<path d="M350 168 C 368 160 392 164 398 180 C 404 198 398 214 380 220 C 370 222 362 218 358 212 Z" fill="url(#wh)"/>
+<circle cx="381" cy="190" r="12" fill="#ffe27a" stroke="#fff" stroke-width="5"/>
+<!-- second fork leg -->
+<path d="M368 214l26 104" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".9"/>
 <path d="M100 330h190a40 40 0 0040-40" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
 <circle cx="150" cy="356" r="46" fill="#0b5f9c" stroke="#fff" stroke-width="20"/><circle cx="384" cy="356" r="46" fill="#0b5f9c" stroke="#fff" stroke-width="20"/>
 <rect width="512" height="250" fill="url(#gl)"/></g>
