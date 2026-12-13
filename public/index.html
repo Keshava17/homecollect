@@ -358,7 +358,7 @@ async function boot() {
 
 /* ---------------- setup (first admin) ---------------- */
 function renderSetup() {
-  $('#app').innerHTML = `<div class="login"><div class="logo"><img src="/icons/logo.svg" alt=""></div><h1>HomeCollect</h1><p>First time setup · create the admin login</p></div>
+  $('#app').innerHTML = `<div class="login"><div class="logo">${ICON.home}</div><h1>HomeCollect</h1><p>First time setup · create the admin login</p></div>
   <div class="fl" style="margin-top:26px">Your name</div><div class="field glass"><input id="su-name" autocomplete="name" placeholder="Keshava"></div>
   <div class="fl">WhatsApp number (optional)</div><div class="field glass"><input id="su-phone" inputmode="tel" placeholder="98765 43210"></div>
   <div class="two"><div><div class="fl">4-digit PIN</div><div class="field glass"><input id="su-pin" inputmode="numeric" maxlength="4" type="password" placeholder="••••"></div></div>
@@ -380,7 +380,7 @@ async function renderLogin() {
   const last = localStorage.getItem('hc_last') || '';
   let sel = names.find((n) => String(n.id) === last) || names[0];
   let pin = '';
-  $('#app').innerHTML = `<div class="login"><div class="logo"><img src="/icons/logo.svg" alt=""></div><h1>HomeCollect</h1><p>${LAB} · Kurnool</p>
+  $('#app').innerHTML = `<div class="login"><div class="logo">${ICON.home}</div><h1>HomeCollect</h1><p>${LAB} · Kurnool</p>
   <div class="who glass cap"><div class="av" id="who-av"></div><div id="who-t"></div><span class="chev">▾</span><select id="who-s" aria-label="Pick your name">${names.map((n) => `<option value="${n.id}">${esc(n.name)} · ${ROLE[n.role]}</option>`).join('')}</select></div>
   <div class="pins" id="pins"><i></i><i></i><i></i><i></i></div>
   <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="k glass" data-k="${n}">${n}</button>`).join('')}<div></div><button class="k glass" data-k="0">0</button><button class="k plain" data-k="del" aria-label="Delete">Delete</button></div></div>`;
@@ -422,7 +422,7 @@ function isDesk() { return S.me && (S.me.role === 'admin' || S.me.role === 'fron
 function tabs() { if (!isDesk()) return []; const t = [['today', 'Today', ICON.today], ['calendar', 'Calendar', ICON.cal], ['reports', 'Reports', ICON.rep]]; if (S.me.role === 'admin') t.push(['staff', 'Staff', ICON.staff]); return t; }
 function renderMain() {
   const t = tabs();
-  $('#app').innerHTML = `<header class="hdr glass cap"><div class="logo"><img src="/icons/logo.svg" alt=""></div><div style="min-width:0"><div class="hi">${greet()}, ${esc(S.me.name.split(' ')[0])}</div><div class="tt" id="hdr-t">HomeCollect</div></div>
+  $('#app').innerHTML = `<header class="hdr glass cap"><div class="logo">${ICON.home}</div><div style="min-width:0"><div class="hi">${greet()}, ${esc(S.me.name.split(' ')[0])}</div><div class="tt" id="hdr-t">HomeCollect</div></div>
     <div class="chip rec"><span class="live" id="live"></span>${new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</div>
     <button class="iconbtn" id="menu-b" aria-label="Account">${ICON.out}</button></header>
     <main id="view"></main>
