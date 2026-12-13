@@ -10,12 +10,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HomeCollect">
 <script>
-/* iOS Home Screen bug: at launch the viewport can start ~60px short (bottom bar floats up until the first tap).
-   Re-measure: hide and re-show the full-height #app in one step (no paint between), which makes WebKit recompute the viewport. */
-(function(){var sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(!sa||!/iP(hone|od)/.test(navigator.userAgent))return;
-function heal(){if(!matchMedia('(orientation: portrait)').matches||innerHeight>=screen.height-4)return;var el=document.getElementById('app');if(!el)return;var y=scrollY;el.style.display='none';void el.offsetHeight;el.style.display='';scrollTo(0,y)}
-function run(){[0,120,350,800,1500].forEach(function(t){setTimeout(heal,t)})}
-addEventListener('load',run);addEventListener('pageshow',run);document.addEventListener('visibilitychange',function(){if(!document.hidden)run()})})();
+/* iOS Home Screen bug: at launch a short page (shorter than the full screen) makes iOS place the bottom bar ~60px too high,
+   until a page taller than the screen is shown. So in the installed iPhone app the page is always at least the real screen height. */
+(function(){var d=document.documentElement;function f(){var sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(sa&&/iP(hone|od)/.test(navigator.userAgent)&&matchMedia('(orientation: portrait)').matches)d.style.setProperty('--sh',screen.height+'px');else d.style.removeProperty('--sh')}
+f();addEventListener('resize',f);addEventListener('orientationchange',f)})();
 </script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -43,7 +42,7 @@ addEventListener('load',run);addEventListener('pageshow',run);document.addEventL
 }}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100dvh}
+body{margin:0;min-height:max(100dvh,var(--sh,0px))}
 body{overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 input,select,textarea{-webkit-user-select:text;user-select:text;font-size:16px}
 .panel,.msheet,.seg,.slots{overscroll-behavior:contain}
@@ -57,7 +56,7 @@ button{border:0;background:none;cursor:pointer}
 .cap{border-radius:999px}
 .rec{background:var(--rec);box-shadow:var(--recs)}
 .hidden{display:none!important}
-#app{max-width:520px;margin:0 auto;min-height:100dvh;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 160px)}
+#app{max-width:520px;margin:0 auto;min-height:max(100dvh,var(--sh,0px));box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 160px)}
 
 /* header */
 .hdr{display:flex;align-items:center;gap:10px;padding:7px 8px 7px 7px;position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:20}
