@@ -235,16 +235,10 @@ button{border:0;background:none;cursor:pointer}
 .banner b{display:block;font-size:14px}.banner span{color:var(--ink2)}
 .banner button{margin-left:auto;flex:none;height:38px;padding:0 14px;border-radius:999px;font-weight:700;color:#fff;background:linear-gradient(180deg,#5cc4ff,#1491e0)}
 .badge.s-onway{display:inline-flex;align-items:center;gap:5px}
-/* iPhone full screen: sky blue glow behind time and battery */
-.sbglow{display:none;position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 56px);z-index:15;pointer-events:none;background:linear-gradient(180deg,rgba(11,143,216,.96) 0,rgba(56,180,242,.82) 45%,rgba(120,200,250,.32) 78%,rgba(120,200,250,0) 100%)}
-.ios-full .sbglow{display:block}
-.mapov .sbglow{position:absolute;z-index:490}
-@media (prefers-color-scheme:dark){.sbglow{background:linear-gradient(180deg,rgba(18,84,130,.96) 0,rgba(26,104,156,.78) 45%,rgba(26,104,156,.3) 78%,rgba(26,104,156,0) 100%)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="sbglow"></div>
 <div id="app"></div>
 <script>
 'use strict';
@@ -284,7 +278,6 @@ const DARK = matchMedia('(prefers-color-scheme: dark)').matches;
 const PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
-if (STANDALONE && IOS) document.documentElement.classList.add('ios-full');
 const SLOTS = []; for (let h = 6; h <= 18; h++) for (const mm of ['00', '30']) SLOTS.push(String(h).padStart(2, '0') + ':' + mm);
 
 const S = { token: localStorage.getItem('hc_token') || '', me: JSON.parse(localStorage.getItem('hc_me') || 'null'), view: 'today', date: todayStr(), filter: 'all', bookings: [], staff: [], online: true, lastLoad: 0 };
@@ -770,7 +763,7 @@ function shareBar() {
 async function pinPicker(start, cb) {
   try { await loadLeaflet(); } catch (e) { return toast(e.message); }
   const ov = document.createElement('div'); ov.className = 'mapov';
-  ov.innerHTML = `<div class="mapfull" id="pm"></div><div class="sbglow"></div>
+  ov.innerHTML = `<div class="mapfull" id="pm"></div>
   <div class="mtop glass cap"><button class="iconbtn" id="pm-x" aria-label="Back">${ICON.left}</button><div><div class="hi">New booking</div><div class="tt">House location</div></div></div>
   <div class="mhint glass cap">Move the map so the pin sits on the house</div>
   <div class="pinc">${PIN_SVG}</div>
@@ -789,7 +782,7 @@ async function openTrack(id) {
   try { await loadLeaflet(); } catch (e) { return toast(e.message); }
   closeTrack(); closeSheet();
   const ov = document.createElement('div'); ov.className = 'mapov trk';
-  ov.innerHTML = `<div class="mapfull" id="tm"></div><div class="sbglow"></div>
+  ov.innerHTML = `<div class="mapfull" id="tm"></div>
   <div class="mtop glass cap"><button class="iconbtn" id="tm-x" aria-label="Back">${ICON.left}</button><div style="min-width:0"><div class="hi">Live tracking</div><div class="tt" id="tm-n" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Loading…</div></div><span class="livepill off" id="tm-live">…</span></div>
   <div class="msheet glass" id="tm-s"><div class="grab"></div><div class="empty">Loading…</div></div>`;
   document.body.appendChild(ov);
