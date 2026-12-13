@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fdcff"/><stop offset=".55" stop-color="#1e9be6"/><stop offset="1" stop-color="#0a5fa3"/></linearGradient>
+<linearGradient id="wh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d4ebfb"/></linearGradient>
+<linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8f8f"/><stop offset="1" stop-color="#d92f45"/></linearGradient>
+<linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8f9c"/><stop offset="1" stop-color="#e6475c"/></linearGradient>
+<linearGradient id="tyre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4f7c"/><stop offset="1" stop-color="#0a2c4d"/></linearGradient>
+<radialGradient id="lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff7c2"/><stop offset="1" stop-color="#ffd257"/></radialGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient>
+<clipPath id="sq"><rect width="512" height="512" rx="116"/></clipPath>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#06345c" flood-opacity=".35"/></filter>
+</defs>
+<g clip-path="url(#sq)">
+<rect width="512" height="512" fill="url(#bg)"/>
+<circle cx="420" cy="96" r="150" fill="#fff" opacity=".08"/>
+<!-- road -->
+<path d="M0 432 H512" stroke="#fff" stroke-opacity=".25" stroke-width="6"/>
+<g stroke="#fff" stroke-linecap="round" stroke-opacity=".8"><path d="M34 214h46" stroke-width="14"/><path d="M22 252h54" stroke-width="14"/><path d="M40 290h36" stroke-width="14"/></g>
+<!-- headlight beam -->
+<path d="M392 168 L512 128 L512 232 Z" fill="url(#beam)"/>
+<g transform="translate(34 40) scale(0.88)"><g filter="url(#sh)">
+<g transform="translate(-24 0)"><!-- sample box -->
+<rect x="92" y="132" width="132" height="104" rx="18" fill="url(#wh)"/>
+<rect x="88" y="124" width="140" height="34" rx="14" fill="url(#lid)"/>
+<path d="M134 124v-14a12 12 0 0112-12h24a12 12 0 0112 12v14" fill="none" stroke="#fff" stroke-width="10"/>
+<path d="M158 168c-17 22-26 35-26 47a26 26 0 0052 0c0-12-9-25-26-47z" fill="url(#red)"/>
+<path d="M146 214a12 12 0 0010 10" stroke="#fff" stroke-opacity=".8" stroke-width="5" fill="none" stroke-linecap="round"/>
+</g><!-- carrier -->
+<path d="M62 244h110" stroke="#0b3f6b" stroke-width="10" stroke-linecap="round"/>
+<!-- rear body -->
+<path d="M70 352c0-64 34-102 96-104h88c18 0 26 12 26 28v46c0 18-12 30-30 30z" fill="url(#wh)"/>
+<path d="M96 316c20-34 54-44 92-44" stroke="#1e9be6" stroke-opacity=".45" stroke-width="10" fill="none" stroke-linecap="round"/>
+<!-- seat -->
+<path d="M168 252c0-14 10-22 24-22h62c14 0 22 8 22 20v6H168z" fill="#0f3b63"/>
+<!-- floor -->
+<path d="M262 322h70v30h-82z" fill="url(#wh)"/>
+<!-- front shield + fender -->
+<path d="M318 352 L346 210 c4-18 16-28 34-28 l10 0 -12 170z" fill="url(#wh)"/>
+<path d="M330 330c20-20 64-22 88 0 l6 18h-104z" fill="url(#wh)"/>
+<!-- steering -->
+<path d="M376 186 L362 120" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+<path d="M334 116h52" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+<path d="M334 116h18" stroke="#0f3b63" stroke-width="16" stroke-linecap="round"/>
+<circle cx="390" cy="168" r="16" fill="url(#lamp)" stroke="#fff" stroke-width="6"/>
+<!-- wheels -->
+<circle cx="142" cy="372" r="54" fill="url(#tyre)"/><circle cx="142" cy="372" r="28" fill="#fff"/><circle cx="142" cy="372" r="11" fill="#1e6fb0"/>
+<circle cx="384" cy="372" r="54" fill="url(#tyre)"/><circle cx="384" cy="372" r="28" fill="#fff"/><circle cx="384" cy="372" r="11" fill="#1e6fb0"/>
+</g>
+
+</g>
+<rect width="512" height="230" fill="url(#gl)"/>
+</g>
+</svg>
