@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#eaf5fd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111a23" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e9ebee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e2934" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="HomeCollect">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -16,7 +16,7 @@
 <script src="/tests.js"></script>
 <style>
 :root{
-  --bg:#f2f8fd;--ink:#14324a;--ink2:#557891;--ink3:#7d99ad;
+  --bg:#e9ebee;--glow:#ebeef1;--ink:#14324a;--ink2:#557891;--ink3:#7d99ad;
   --g:rgba(255,255,255,.58);--gb:rgba(255,255,255,.8);--gs:inset 0 1px 0 rgba(255,255,255,.95),0 6px 18px rgba(40,90,140,.12);
   --rec:rgba(20,70,110,.08);--recs:inset 0 1px 3px rgba(20,60,100,.18);
   --sky:#1e9be6;--sky2:#0b6aa8;--skyt:rgba(14,120,190,.13);
@@ -25,7 +25,7 @@
   --blob1:#bfe6ff;--blob2:#e3dcff;--blob3:#c9f1ff;--blob4:#ffe0ef;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#111a23;--ink:#dbe7f0;--ink2:#93aabb;--ink3:#6f8799;
+  --bg:#1e2934;--glow:#2a3d52;--ink:#dbe7f0;--ink2:#93aabb;--ink3:#6f8799;
   --g:rgba(255,255,255,.065);--gb:rgba(255,255,255,.1);--gs:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.25);
   --rec:rgba(0,0,0,.25);--recs:inset 0 1px 3px rgba(0,0,0,.4);
   --sky:#4aa9df;--sky2:#8ccbf0;--skyt:rgba(90,170,220,.16);
@@ -41,9 +41,8 @@ input,select,textarea{-webkit-user-select:text;user-select:text;font-size:16px}
 ::-webkit-scrollbar{width:8px;height:0}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#e0f2fe,#bae6fd 50%,#93d5f8);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);
-  background-image:radial-gradient(circle at 12% 8%,var(--blob1) 0,transparent 45%),radial-gradient(circle at 92% 22%,var(--blob2) 0,transparent 42%),radial-gradient(circle at 18% 88%,var(--blob3) 0,transparent 45%),radial-gradient(circle at 88% 92%,var(--blob4) 0,transparent 40%);
-  background-attachment:fixed;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+html{background:radial-gradient(1200px 700px at 15% -10%,var(--glow),transparent 60%),var(--bg);background-attachment:fixed;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--ink);background:transparent;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer}
 .glass{background:var(--g);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--gb);box-shadow:var(--gs)}
@@ -150,7 +149,7 @@ button{border:0;background:none;cursor:pointer}
 
 /* sheet */
 .sheet{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(10,30,50,.28);animation:fade .2s}
-.sheet .panel{background:var(--bg);background-image:radial-gradient(circle at 15% 0%,var(--blob1) 0,transparent 50%),radial-gradient(circle at 95% 30%,var(--blob2) 0,transparent 45%);border-radius:30px 30px 0 0;max-height:94%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 16px calc(env(safe-area-inset-bottom) + 20px);animation:up .28s cubic-bezier(.2,.9,.3,1);max-width:520px;width:100%;margin:0 auto}
+.sheet .panel{background:radial-gradient(1200px 700px at 15% -10%,var(--glow),transparent 60%),var(--bg);border-radius:30px 30px 0 0;max-height:94%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 16px calc(env(safe-area-inset-bottom) + 20px);animation:up .28s cubic-bezier(.2,.9,.3,1);max-width:520px;width:100%;margin:0 auto}
 .grab{width:42px;height:5px;border-radius:3px;background:var(--ink3);opacity:.4;margin:0 auto 10px}
 .shd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .shd h2{font-size:19px;font-weight:700;flex:1}
