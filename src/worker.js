@@ -1,11 +1,19 @@
 // HomeCollect API — Cloudflare Worker + D1
+import { getVapid, sendPush } from './push.js';
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS staff (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, role TEXT NOT NULL, phone TEXT DEFAULT '', pin_hash TEXT NOT NULL, salt TEXT NOT NULL, active INTEGER DEFAULT 1, fails INTEGER DEFAULT 0, locked_until INTEGER DEFAULT 0, created_at INTEGER)`,
   `CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, staff_id INTEGER NOT NULL, expires INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS bookings (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, slot TEXT NOT NULL, name TEXT NOT NULL, age TEXT DEFAULT '', sex TEXT DEFAULT '', phone TEXT DEFAULT '', address TEXT DEFAULT '', map_url TEXT DEFAULT '', tests TEXT DEFAULT '[]', fasting INTEGER DEFAULT 0, staff_id INTEGER, status TEXT DEFAULT 'booked', amount REAL DEFAULT 0, pay_mode TEXT DEFAULT '', paid INTEGER DEFAULT 0, notes TEXT DEFAULT '', created_by INTEGER, created_at INTEGER, updated_at INTEGER, onway_at INTEGER, collected_at INTEGER, reached_at INTEGER)`,
   `CREATE INDEX IF NOT EXISTS idx_b_date ON bookings(date)`,
   `CREATE INDEX IF NOT EXISTS idx_b_staff ON bookings(staff_id, date)`,
+  `CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS push_subs (id INTEGER PRIMARY KEY AUTOINCREMENT, staff_id INTEGER NOT NULL, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS track (id INTEGER PRIMARY KEY AUTOINCREMENT, booking_id INTEGER NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_track ON track(booking_id, at)`,
 ];
+const NEW_COLS = { lat: 'REAL', lng: 'REAL', cur_lat: 'REAL', cur_lng: 'REAL', cur_at: 'INTEGER', assigned_at: 'INTEGER' };
+const PUSH_SUBJECT = 'https://homecollect.keshavayadav99.workers.dev';
+const LABEL = { booked: 'Booked', assigned: 'Assigned', onway: 'On the way', collected: 'Sample collected', reached: 'Reached lab', cancelled: 'Cancelled' };
 const ROLES = ['admin', 'frontdesk', 'phlebo'];
 const STATUSES = ['booked', 'assigned', 'onway', 'collected', 'reached', 'cancelled'];
 const SESSION_DAYS = 30;
@@ -30,6 +38,9 @@ const str = (v, max = 300) => (v == null ? '' : String(v).trim().slice(0, max));
 async function ensureSchema(db) {
   if (schemaReady) return;
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
+  const cols = (await db.prepare('PRAGMA table_info(bookings)').all()).results.map((c) => c.name);
+  const missing = Object.entries(NEW_COLS).filter(([c]) => !cols.includes(c));
+  if (missing.length) await db.batch(missing.map(([c, t]) => db.prepare(`ALTER TABLE bookings ADD COLUMN ${c} ${t}`)));
   schemaReady = true;
 }
 
@@ -46,6 +57,36 @@ function cleanBooking(b) {
   return { ...b, tests: (() => { try { return JSON.parse(b.tests || '[]'); } catch { return []; } })(), fasting: !!b.fasting, paid: !!b.paid };
 }
 
+const validLL = (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0);
+const slot12 = (t) => { let [h, m] = String(t).split(':').map(Number); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${String(m).padStart(2, '0')} ${ap}`; };
+
+// Send a push to staff matched by role list and/or staff ids, skipping `except`.
+function notify(env, ctx, { roles = [], ids = [], except = 0 }, data) {
+  const job = (async () => {
+    const db = env.DB;
+    const conds = [];
+    const args = [];
+    if (roles.length) { conds.push(`s.role IN (${roles.map(() => '?').join(',')})`); args.push(...roles); }
+    if (ids.length) { conds.push(`s.id IN (${ids.map(() => '?').join(',')})`); args.push(...ids); }
+    if (!conds.length) return;
+    const subs = (await db.prepare(`SELECT p.* FROM push_subs p JOIN staff s ON s.id = p.staff_id WHERE s.active = 1 AND p.staff_id != ? AND (${conds.join(' OR ')})`).bind(except, ...args).all()).results;
+    if (!subs.length) return;
+    const vapid = await getVapid(db);
+    await Promise.all(subs.map(async (sub) => {
+      try {
+        const st = await sendPush(vapid, sub, data, PUSH_SUBJECT);
+        if (st === 404 || st === 410) await db.prepare('DELETE FROM push_subs WHERE id = ?').bind(sub.id).run();
+      } catch (e) { /* ignore one failed device */ }
+    }));
+  })();
+  if (ctx && ctx.waitUntil) ctx.waitUntil(job); else return job;
+}
+
+function notifyAssigned(env, ctx, staffId, id, f, except) {
+  const d = new Date(f.date + 'T12:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  notify(env, ctx, { ids: [staffId], except }, { title: 'New visit for you', body: `${f.name}, ${d} ${slot12(f.slot)}${f.address ? ', ' + f.address : ''}${f.fasting ? '. Fasting.' : ''}`, url: `/?date=${f.date}`, tag: 'visit-' + id });
+}
+
 function bookingFields(body) {
   const tests = Array.isArray(body.tests) ? body.tests.map((t) => str(t, 60)).filter(Boolean).slice(0, 30) : [];
   const date = str(body.date, 10);
@@ -55,7 +96,10 @@ function bookingFields(body) {
   const name = str(body.name, 80);
   if (!name) throw new Error('Enter the patient name');
   const amount = Number(body.amount) || 0;
+  const lat = Number(body.lat), lng = Number(body.lng);
+  const hasPin = body.lat != null && body.lat !== '' && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
   return {
+    lat: hasPin ? lat : null, lng: hasPin ? lng : null,
     date, slot, name,
     age: str(body.age, 10), sex: ['M', 'F', 'O', ''].includes(body.sex) ? body.sex : '',
     phone: str(body.phone, 15).replace(/[^\d+]/g, ''), address: str(body.address, 300), map_url: str(body.map_url, 500),
@@ -65,7 +109,7 @@ function bookingFields(body) {
   };
 }
 
-async function api(req, env, url) {
+async function api(req, env, url, ctx) {
   const db = env.DB;
   await ensureSchema(db);
   const p = url.pathname.replace(/^\/api/, '');
@@ -177,9 +221,11 @@ async function api(req, env, url) {
     let f; try { f = bookingFields(body); } catch (e) { return err(e.message); }
     const staffId = Number(body.staff_id) || null;
     const t = now();
-    const r = await db.prepare(`INSERT INTO bookings (date, slot, name, age, sex, phone, address, map_url, tests, fasting, amount, pay_mode, paid, notes, staff_id, status, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-      .bind(f.date, f.slot, f.name, f.age, f.sex, f.phone, f.address, f.map_url, f.tests, f.fasting, f.amount, f.pay_mode, f.paid, f.notes, staffId, staffId ? 'assigned' : 'booked', me.id, t, t).run();
-    return json({ ok: true, id: r.meta.last_row_id });
+    const r = await db.prepare(`INSERT INTO bookings (date, slot, name, age, sex, phone, address, map_url, tests, fasting, amount, pay_mode, paid, notes, staff_id, status, created_by, created_at, updated_at, lat, lng, assigned_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+      .bind(f.date, f.slot, f.name, f.age, f.sex, f.phone, f.address, f.map_url, f.tests, f.fasting, f.amount, f.pay_mode, f.paid, f.notes, staffId, staffId ? 'assigned' : 'booked', me.id, t, t, f.lat, f.lng, staffId ? t : null).run();
+    const id = r.meta.last_row_id;
+    if (staffId) notifyAssigned(env, ctx, staffId, id, f, me.id);
+    return json({ ok: true, id });
   }
   mm = p.match(/^\/bookings\/(\d+)(\/status)?$/);
   if (mm) {
@@ -197,10 +243,23 @@ async function api(req, env, url) {
       let q = 'UPDATE bookings SET status = ?, updated_at = ?';
       const args = [st, t];
       if (col) { q += `, ${col} = ?`; args.push(t); }
+      const lat = Number(body.lat), lng = Number(body.lng);
+      const pt = body.lat != null && validLL(lat, lng);
+      if (st === 'onway') {
+        await db.prepare('DELETE FROM track WHERE booking_id = ?').bind(id).run();
+        if (pt) { q += ', cur_lat = ?, cur_lng = ?, cur_at = ?'; args.push(lat, lng, t); await db.prepare('INSERT INTO track (booking_id, lat, lng, at) VALUES (?,?,?,?)').bind(id, lat, lng, t).run(); }
+      }
+      if (st === 'collected' && pt && b.lat == null) { q += ', lat = ?, lng = ?'; args.push(lat, lng); }
       if (body.paid !== undefined) { q += ', paid = ?'; args.push(body.paid ? 1 : 0); }
       if (body.pay_mode !== undefined && ['cash', 'upi', 'card', ''].includes(body.pay_mode)) { q += ', pay_mode = ?'; args.push(body.pay_mode); }
       q += ' WHERE id = ?'; args.push(id);
       await db.prepare(q).bind(...args).run();
+      if (st !== b.status) {
+        const who = (await db.prepare('SELECT name FROM staff WHERE id = ?').bind(b.staff_id || 0).first())?.name || me.name;
+        const paidNow = body.paid ? ` ₹${b.amount} ${(body.pay_mode || b.pay_mode || '').toUpperCase()} received.` : '';
+        const text = { onway: `${who} is going to ${b.name}${b.address ? ', ' + b.address : ''}. Tap to track live.`, collected: `${who} collected ${b.name}'s sample.${paidNow}`, reached: `${b.name}'s sample reached the lab.`, cancelled: `${b.name}'s visit was cancelled by ${me.name}.`, assigned: `${b.name}'s visit is back to assigned.`, booked: `${b.name}'s visit was restored.` }[st];
+        notify(env, ctx, { roles: ['admin', 'frontdesk'], except: me.id }, { title: LABEL[st], body: text, url: st === 'onway' ? `/?track=${id}` : `/?date=${b.date}`, tag: 'b-' + id });
+      }
       return json({ ok: true });
     }
     if (!mm[2] && m === 'PUT') {
@@ -210,8 +269,10 @@ async function api(req, env, url) {
       let status = b.status;
       if (status === 'booked' && staffId) status = 'assigned';
       if (status === 'assigned' && !staffId) status = 'booked';
-      await db.prepare(`UPDATE bookings SET date=?, slot=?, name=?, age=?, sex=?, phone=?, address=?, map_url=?, tests=?, fasting=?, amount=?, pay_mode=?, paid=?, notes=?, staff_id=?, status=?, updated_at=? WHERE id=?`)
-        .bind(f.date, f.slot, f.name, f.age, f.sex, f.phone, f.address, f.map_url, f.tests, f.fasting, f.amount, f.pay_mode, f.paid, f.notes, staffId, status, now(), id).run();
+      const changedStaff = staffId && staffId !== b.staff_id;
+      await db.prepare(`UPDATE bookings SET date=?, slot=?, name=?, age=?, sex=?, phone=?, address=?, map_url=?, tests=?, fasting=?, amount=?, pay_mode=?, paid=?, notes=?, staff_id=?, status=?, updated_at=?, lat=?, lng=?, assigned_at=? WHERE id=?`)
+        .bind(f.date, f.slot, f.name, f.age, f.sex, f.phone, f.address, f.map_url, f.tests, f.fasting, f.amount, f.pay_mode, f.paid, f.notes, staffId, status, now(), f.lat, f.lng, changedStaff ? now() : (staffId ? b.assigned_at : null), id).run();
+      if (changedStaff) notifyAssigned(env, ctx, staffId, id, f, me.id);
       return json({ ok: true });
     }
     if (!mm[2] && m === 'DELETE') {
@@ -219,6 +280,49 @@ async function api(req, env, url) {
       await db.prepare('DELETE FROM bookings WHERE id = ?').bind(id).run();
       return json({ ok: true });
     }
+  }
+
+  mm = p.match(/^\/bookings\/(\d+)\/(location|track)$/);
+  if (mm) {
+    const id = Number(mm[1]);
+    const b = await db.prepare('SELECT b.*, s.name staff_name, s.phone staff_phone, c.name created_by_name FROM bookings b LEFT JOIN staff s ON s.id = b.staff_id LEFT JOIN staff c ON c.id = b.created_by WHERE b.id = ?').bind(id).first();
+    if (!b) return err('Booking not found', 404);
+    if (mm[2] === 'location' && m === 'POST') {
+      if (b.staff_id !== me.id) return err('Not your visit', 403);
+      if (b.status !== 'onway') return json({ ok: false, stop: true });
+      const lat = Number(body.lat), lng = Number(body.lng);
+      if (!validLL(lat, lng)) return err('Bad location');
+      const t = now();
+      await db.batch([
+        db.prepare('UPDATE bookings SET cur_lat = ?, cur_lng = ?, cur_at = ? WHERE id = ?').bind(lat, lng, t, id),
+        db.prepare('INSERT INTO track (booking_id, lat, lng, at) VALUES (?,?,?,?)').bind(id, lat, lng, t),
+      ]);
+      return json({ ok: true });
+    }
+    if (mm[2] === 'track' && m === 'GET') {
+      if (me.role === 'phlebo' && b.staff_id !== me.id) return err('Not your visit', 403);
+      const pts = (await db.prepare('SELECT lat, lng, at FROM track WHERE booking_id = ? ORDER BY at').bind(id).all()).results;
+      const step = Math.max(1, Math.ceil(pts.length / 400));
+      const path = pts.filter((_, i) => i % step === 0 || i === pts.length - 1);
+      return json({ booking: cleanBooking(b), path });
+    }
+  }
+
+  if (p === '/push/key' && m === 'GET') return json({ key: (await getVapid(db)).pub });
+  if (p === '/push/subscribe' && m === 'POST') {
+    const ep = str(body.endpoint, 1000), k = body.keys || {};
+    if (!/^https:\/\//.test(ep) || !k.p256dh || !k.auth) return err('Bad subscription');
+    await db.prepare('INSERT INTO push_subs (staff_id, endpoint, p256dh, auth, created_at) VALUES (?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET staff_id = excluded.staff_id, p256dh = excluded.p256dh, auth = excluded.auth')
+      .bind(me.id, ep, str(k.p256dh, 200), str(k.auth, 100), now()).run();
+    return json({ ok: true });
+  }
+  if (p === '/push/unsubscribe' && m === 'POST') {
+    await db.prepare('DELETE FROM push_subs WHERE endpoint = ? AND staff_id = ?').bind(str(body.endpoint, 1000), me.id).run();
+    return json({ ok: true });
+  }
+  if (p === '/push/test' && m === 'POST') {
+    await notify(env, null, { ids: [me.id], except: -1 }, { title: 'HomeCollect', body: 'Notifications are on for this phone.', url: '/' });
+    return json({ ok: true });
   }
 
   if (p === '/reports' && m === 'GET') {
@@ -237,10 +341,10 @@ async function api(req, env, url) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/api/')) {
-      try { return await api(req, env, url); } catch (e) { return err('Server error: ' + e.message, 500); }
+      try { return await api(req, env, url, ctx); } catch (e) { return err('Server error: ' + e.message, 500); }
     }
     return env.ASSETS.fetch(req);
   },

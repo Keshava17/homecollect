@@ -160,6 +160,7 @@ button{border:0;background:none;cursor:pointer}
 .pins{display:flex;justify-content:center;gap:16px;margin:24px 0 26px}
 .pins i{width:15px;height:15px;border-radius:50%;border:2px solid var(--sky)}.pins i.f{background:var(--sky)}
 .pins.shake{animation:shake .35s}
+.pinset{color:var(--b4t)!important;font-weight:700}
 @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .pad{display:grid;grid-template-columns:repeat(3,74px);gap:16px;justify-content:center}
 .k{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:500}
@@ -176,6 +177,52 @@ button{border:0;background:none;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 132px);transform:translateX(-50%);z-index:90;padding:11px 18px;font-size:14px;font-weight:600;max-width:90%;text-align:center;animation:fade .2s}
 .live{width:8px;height:8px;border-radius:50%;background:#2fbf71;display:inline-block;margin-right:5px;box-shadow:0 0 0 3px rgba(47,191,113,.18)}
 .live.off{background:#d08a2f;box-shadow:0 0 0 3px rgba(208,138,47,.18)}
+/* maps */
+.mapov{position:fixed;inset:0;z-index:70;background:var(--bg);animation:fade .2s}
+.mapfull{position:absolute;inset:0;background:#e8eef2}
+.mtop{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:12px;right:12px;z-index:500;display:flex;align-items:center;gap:10px;padding:7px 12px 7px 7px}
+.mtop .tt{font-size:16px}
+.pinc{position:absolute;left:50%;top:50%;z-index:450;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+.mhint{position:absolute;top:calc(env(safe-area-inset-top) + 70px);left:50%;transform:translateX(-50%);z-index:500;font-size:12.5px;font-weight:600;padding:8px 14px;white-space:nowrap}
+.msheet{position:absolute;left:0;right:0;bottom:0;z-index:500;border-radius:28px 28px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 16px)}
+.trk .mapfull{bottom:auto;height:calc(58% + 30px)}
+.trk .msheet{top:58%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.trk .leaflet-bottom{bottom:34px}
+.leaflet-container{font:inherit}
+.tiles-dark{filter:invert(.92) hue-rotate(185deg) saturate(.45) brightness(.9) contrast(.9)}
+.tl .st{text-align:left;padding:0 0 12px;border-radius:0;background:none;border:0;box-shadow:none}
+.leaflet-control-attribution{font-size:9.5px!important;background:rgba(255,255,255,.7)!important;border-radius:8px 0 0 0}
+.livepill{margin-left:auto;font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--b4);color:var(--b4t);white-space:nowrap}
+.livepill.stale{background:var(--b3);color:var(--b3t)}.livepill.off{background:var(--b1);color:var(--b1t)}
+.pdot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,191,113,.55)}70%{box-shadow:0 0 0 8px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}
+.eta{display:flex;align-items:center;gap:12px}
+.eta b{font-size:22px;display:block;line-height:1.2}.eta small{display:block;font-size:12.5px;color:var(--ink2);margin-top:3px}
+.etac{margin-left:auto;text-align:center;padding:8px 13px;border-radius:20px;background:var(--skyt);color:var(--sky2);font-weight:700;font-size:14px;flex:none}
+.etac span{display:block;font-weight:500;font-size:11px}
+.pbar{height:6px;border-radius:3px;background:var(--rec);margin:12px 0 14px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#5cc4ff,#1491e0);border-radius:3px;transition:width .6s}
+.tl .st{display:flex;gap:12px;align-items:flex-start;position:relative;padding-bottom:12px}
+.tl .st:not(:last-child)::before{content:"";position:absolute;left:11px;top:22px;bottom:0;width:2px;background:var(--rec)}
+.tl .st.d:not(:last-child)::before{background:var(--sky)}
+.tl .dot{width:24px;height:24px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;background:var(--rec);z-index:1}
+.tl .st.d .dot{background:var(--sky)}.tl .st.now .dot{background:var(--bg);border:3px solid var(--sky)}
+.tl .st.x .dot{background:#d65a5a}
+.tl b{font-size:14px;display:block}.tl span{font-size:12px;color:var(--ink2)}
+.tl .st.now b{color:var(--sky2)}
+.who{display:flex;align-items:center;gap:10px;padding:7px;border-radius:999px;margin-top:4px}
+.who a{margin-left:auto;text-decoration:none;height:40px;padding:0 16px;border-radius:999px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(180deg,#5cc4ff,#1491e0)}
+.who a svg{width:17px;height:17px}
+.mk-s{width:30px;height:30px;border-radius:50%;background:#1e9be6;border:3px solid #fff;color:#fff;font:800 12px/24px -apple-system,sans-serif;text-align:center;box-shadow:0 0 0 0 rgba(30,155,230,.5);animation:mpulse 2s infinite}
+@keyframes mpulse{0%{box-shadow:0 0 0 0 rgba(30,155,230,.5)}70%{box-shadow:0 0 0 16px rgba(30,155,230,0)}100%{box-shadow:0 0 0 0 rgba(30,155,230,0)}}
+.mk-o{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #8aa0b1}
+.sharebar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(92%,440px);z-index:45;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
+.sharebar .pdot{color:#2fbf71;flex:none}
+.sharebar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sharebar button{height:38px;padding:0 14px;border-radius:999px;font-weight:700;color:#fff;background:linear-gradient(180deg,#5cc4ff,#1491e0)}
+.banner{border-radius:24px;padding:12px 14px;margin:10px 0 2px;display:flex;align-items:center;gap:10px;font-size:13.5px}
+.banner b{display:block;font-size:14px}.banner span{color:var(--ink2)}
+.banner button{margin-left:auto;flex:none;height:38px;padding:0 14px;border-radius:999px;font-weight:700;color:#fff;background:linear-gradient(180deg,#5cc4ff,#1491e0)}
+.badge.s-onway{display:inline-flex;align-items:center;gap:5px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -205,6 +252,11 @@ const STATUS = { booked: 'Booked', assigned: 'Assigned', onway: 'On the way', co
 const FLOW = ['assigned', 'onway', 'collected', 'reached'];
 const ROLE = { admin: 'Admin', frontdesk: 'Front desk', phlebo: 'Phlebotomist' };
 const COMMON_TESTS = ['CBC', 'FBS', 'PPBS', 'RBS', 'HbA1c', 'Lipid profile', 'LFT', 'RFT', 'Thyroid profile', 'TSH', 'Vitamin D', 'Vitamin B12', 'ESR', 'CRP', 'Urine routine', 'Serum electrolytes', 'Uric acid', 'Iron studies', 'Dengue NS1', 'Widal', 'Calcium', 'Creatinine'];
+const KURNOOL = [15.8281, 78.0373];
+const DARK = matchMedia('(prefers-color-scheme: dark)').matches;
+const PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const SLOTS = []; for (let h = 6; h <= 18; h++) for (const mm of ['00', '30']) SLOTS.push(String(h).padStart(2, '0') + ':' + mm);
 
 const S = { token: localStorage.getItem('hc_token') || '', me: JSON.parse(localStorage.getItem('hc_me') || 'null'), view: 'today', date: todayStr(), filter: 'all', bookings: [], staff: [], online: true, lastLoad: 0 };
@@ -219,7 +271,27 @@ function dayWord(ds) { const t = todayStr(); return ds === t ? 'Today' : ds === 
 function greet() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 function initials(n) { return String(n || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase(); }
 function waPhone(p) { p = String(p || '').replace(/\D/g, ''); if (p.length === 10) p = '91' + p; return p; }
-function mapLink(b) { return b.map_url || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((b.address || '') + ', Kurnool')); }
+function mapLink(b) { if (b.lat != null) return `https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}`; return b.map_url || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((b.address || '') + ', Kurnool')); }
+function distM(a, b) { const R = 6371000, r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r; const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+function fmtKm(m) { return m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1) + ' km'; }
+function ago(ms) { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? s + ' sec ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : fmtTime(ms); }
+function parseLL(url) { const m = String(url || '').match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/); return m ? [Number(m[1]), Number(m[2])] : null; }
+function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); }
+let leafletP;
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  return (leafletP ||= new Promise((res, rej) => {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/vendor/leaflet.css'; document.head.appendChild(l);
+    const sc = document.createElement('script'); sc.src = '/vendor/leaflet.js'; sc.onload = () => res(); sc.onerror = () => { leafletP = null; rej(new Error("Map couldn't load. Check internet.")); }; document.head.appendChild(sc);
+  }));
+}
+function baseMap(el, center, zoom) {
+  const map = L.map(el, { zoomControl: false, attributionControl: false }).setView(center, zoom);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: DARK ? 'tiles-dark' : '' }).addTo(map);
+  L.control.attribution({ position: 'bottomright', prefix: false }).addAttribution('© OpenStreetMap contributors').addTo(map);
+  return map;
+}
+const PIN_SVG = '<svg width="38" height="48" viewBox="0 0 38 48"><path d="M19 47C7 32 2 25 2 17a17 17 0 0134 0c0 8-5 15-17 30z" fill="#e25a5a" stroke="#fff" stroke-width="2.5"/><circle cx="19" cy="17" r="6.5" fill="#fff"/></svg>';
 
 let toastT;
 function toast(msg) { document.querySelectorAll('.toast').forEach((t) => t.remove()); const t = document.createElement('div'); t.className = 'toast glass cap'; t.textContent = msg; document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600); }
@@ -234,7 +306,10 @@ async function api(path, opts = {}) {
 
 /* ---------------- boot ---------------- */
 async function boot() {
-  if (S.token && S.me) { renderMain(); load(); try { S.me = await api('/me'); localStorage.setItem('hc_me', JSON.stringify(S.me)); } catch {} return; }
+  const qp = new URLSearchParams(location.search); const qTrack = +qp.get('track'), qDate = qp.get('date');
+  if (qp.toString()) history.replaceState(null, '', '/');
+  if (qDate && /^\d{4}-\d{2}-\d{2}$/.test(qDate)) S.date = qDate;
+  if (S.token && S.me) { renderMain(); await load(); if (qTrack) openTrack(qTrack); autoPush(); try { S.me = await api('/me'); localStorage.setItem('hc_me', JSON.stringify(S.me)); } catch {} return; }
   try { const st = await api('/status'); st.setup ? renderSetup() : renderLogin(); } catch (e) { $('#app').innerHTML = `<div class="empty"><b>Can't reach HomeCollect</b>Check your internet and try again.<br><br><button class="btn pri sm" onclick="boot()">Try again</button></div>`; }
 }
 
@@ -281,14 +356,15 @@ async function renderLogin() {
       try {
         const r = await api('/login', { method: 'POST', body: { staff_id: sel.id, pin } });
         S.token = r.token; S.me = r.me; localStorage.setItem('hc_token', r.token); localStorage.setItem('hc_me', JSON.stringify(r.me)); localStorage.setItem('hc_last', sel.id);
-        S.view = 'today'; S.date = todayStr(); S.filter = 'all'; renderMain(); load();
+        S.view = 'today'; S.date = todayStr(); S.filter = 'all'; renderMain(); load(); autoPush();
       } catch (er) { toast(er.message); const p = $('#pins'); p.classList.add('shake'); setTimeout(() => p.classList.remove('shake'), 400); pin = ''; dots(); }
       busy = false;
     }
   };
 }
 async function logout(silent) {
-  if (!silent) { try { await api('/logout', { method: 'POST' }); } catch {} }
+  stopSharing();
+  if (!silent) { try { await pushOff(); await api('/logout', { method: 'POST' }); } catch {} }
   S.token = ''; S.me = null; localStorage.removeItem('hc_token'); localStorage.removeItem('hc_me'); closeSheet(); renderLogin();
 }
 
@@ -336,6 +412,7 @@ async function load(quiet) {
   try {
     const [b, st] = await Promise.all([api('/bookings?from=' + S.date), isDesk() ? api('/staff') : Promise.resolve(S.staff)]);
     S.bookings = b; S.staff = st; S.online = true; S.lastLoad = Date.now();
+    if (S.me.role === 'phlebo') { const ons = b.filter((x) => x.status === 'onway' && x.staff_id === S.me.id); const keep = ons.find((x) => x.id === SH.id); if (!keep && ons.length) startSharing(ons[ons.length - 1].id, ons[ons.length - 1].name); if (!ons.length && SH.id && S.date === todayStr()) stopSharing(); }
   } catch (e) { S.online = false; if (!quiet) toast(e.message); }
   const l = $('#live'); if (l) l.classList.toggle('off', !S.online);
   if (S.view === 'today' && !$('.sheet')) renderView();
@@ -361,18 +438,18 @@ function viewBoard(v) {
   const phl = S.staff.filter((s) => s.role === 'phlebo' && s.active);
   const shown = S.filter === 'all' ? list : S.filter === 'none' ? list.filter((b) => !b.staff_id) : list.filter((b) => String(b.staff_id) === S.filter);
   const c = (f) => live.filter(f).length;
-  v.innerHTML = dateNav() + `
+  v.innerHTML = pushBanner() + dateNav() + `
   <div class="stats"><div class="st glass"><b>${live.length}</b><small>Total</small></div><div class="st glass"><b>${c((b) => b.status === 'onway')}</b><small>On way</small></div>
   <div class="st glass"><b>${c((b) => b.status === 'collected' || b.status === 'reached')}</b><small>Collected</small></div><div class="st glass"><b>${c((b) => !b.staff_id)}</b><small>Unassigned</small></div></div>
   <div class="seg glass cap" id="flt"><button data-f="all" class="${S.filter === 'all' ? 'on' : ''}">All</button>${phl.map((p) => `<button data-f="${p.id}" class="${S.filter === String(p.id) ? 'on' : ''}">${esc(p.name.split(' ')[0])}</button>`).join('')}<button data-f="none" class="${S.filter === 'none' ? 'on' : ''}">Unassigned</button></div>
   <div id="cards">${shown.length ? shown.map(cardHTML).join('') : `<div class="empty"><b>No visits ${S.filter === 'all' ? 'booked' : 'here'}</b>${S.filter === 'all' ? 'Tap "+ Booking" to add a home collection.' : ''}</div>`}</div>`;
-  wireDateNav(v);
+  wireDateNav(v); wireBanner(v);
   $('#flt').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; S.filter = b.dataset.f; renderView(); };
   $('#cards').onclick = (e) => { const c = e.target.closest('[data-id]'); if (c) detailSheet(+c.dataset.id); };
 }
 function cardHTML(b) {
   const done = b.status === 'reached' || b.status === 'cancelled';
-  return `<button class="card glass ${done ? 'dim' : ''}" data-id="${b.id}"><div class="row"><span class="time">${fmtSlot(b.slot)}</span><span class="nm">${esc(b.name)}${b.age || b.sex ? `, ${esc(b.age)} ${esc(b.sex)}` : ''}</span><span class="badge s-${b.status}">${STATUS[b.status]}</span></div>
+  return `<button class="card glass ${done ? 'dim' : ''}" data-id="${b.id}"><div class="row"><span class="time">${fmtSlot(b.slot)}</span><span class="nm">${esc(b.name)}${b.age || b.sex ? `, ${esc(b.age)} ${esc(b.sex)}` : ''}</span><span class="badge s-${b.status}">${b.status === 'onway' ? '<span class="pdot"></span>' : ''}${STATUS[b.status]}</span></div>
   <div class="sub">${esc(b.address || 'No address')} · ${b.staff_name ? esc(b.staff_name) : 'not assigned'}</div>
   <div class="tags">${b.tests.map((t) => `<span>${esc(t)}</span>`).join('')}${b.fasting ? '<span class="fast">Fasting</span>' : ''}${b.paid ? `<span class="paid">Paid ${rupee(b.amount)}</span>` : ''}</div></button>`;
 }
@@ -383,11 +460,12 @@ function viewPhlebo(v) {
   const list = S.bookings;
   const open = list.filter((b) => !['reached', 'cancelled'].includes(b.status));
   const rest = list.filter((b) => ['reached', 'cancelled'].includes(b.status));
-  v.innerHTML = dateNav() + `<div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="st glass"><b>${list.filter((b) => b.status !== 'cancelled').length}</b><small>My visits</small></div><div class="st glass"><b>${open.length}</b><small>To do</small></div><div class="st glass"><b>${list.filter((b) => b.status === 'reached').length}</b><small>Done</small></div></div>
+  v.innerHTML = pushBanner() + dateNav() + `<div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="st glass"><b>${list.filter((b) => b.status !== 'cancelled').length}</b><small>My visits</small></div><div class="st glass"><b>${open.length}</b><small>To do</small></div><div class="st glass"><b>${list.filter((b) => b.status === 'reached').length}</b><small>Done</small></div></div>
   <div id="cards">${list.length ? [...open, ...rest].map(phleboCard).join('') : '<div class="empty"><b>No visits for this day</b>New visits appear here when the front desk assigns them to you.</div>'}</div>`;
-  wireDateNav(v);
+  wireDateNav(v); wireBanner(v);
   $('#cards').onclick = (e) => {
     const nx = e.target.closest('[data-next]'); if (nx) { e.stopPropagation(); return advance(+nx.dataset.next); }
+    const rt = e.target.closest('[data-route]'); if (rt) { e.stopPropagation(); return openTrack(+rt.dataset.route); }
     if (e.target.closest('a')) return;
     const c = e.target.closest('[data-id]'); if (c) detailSheet(+c.dataset.id);
   };
@@ -400,13 +478,22 @@ function phleboCard(b) {
   <div class="sub" style="white-space:normal">${esc(b.address || 'No address')}</div>
   <div class="tags">${b.tests.map((t) => `<span>${esc(t)}</span>`).join('')}${b.fasting ? '<span class="fast">Fasting</span>' : ''}${b.amount ? `<span class="${b.paid ? 'paid' : ''}">${rupee(b.amount)}${b.pay_mode ? ' ' + b.pay_mode.toUpperCase() : ''}${b.paid ? ' · paid' : ''}</span>` : ''}</div>
   ${done ? '' : `<div class="step">${FLOW.slice(1).map((_, i) => `<span class="${i < idx ? 'd' : ''}"></span>`).join('')}</div>
-  <div class="acts">${b.phone ? `<a class="glass" href="tel:${esc(b.phone)}">${ICON.call}Call</a>` : ''}<a class="glass" href="${esc(mapLink(b))}" target="_blank" rel="noopener">${ICON.map}Map</a></div>
+  <div class="acts">${b.phone ? `<a class="glass" href="tel:${esc(b.phone)}">${ICON.call}Call</a>` : ''}${b.lat != null || b.status === 'onway' ? `<button class="glass" data-route="${b.id}">${ICON.map}Route</button>` : `<a class="glass" href="${esc(mapLink(b))}" target="_blank" rel="noopener">${ICON.map}Map</a>`}</div>
+  ${b.status === 'onway' ? `<div style="font-size:12px;color:var(--b4t);margin-top:8px;display:flex;align-items:center;gap:6px"><span class="pdot"></span>${SH.id === b.id ? 'Sharing live location with the lab' : 'Open to share live location'}</div>` : ''}
   ${nx ? `<button class="btn pri sm" style="margin-top:10px" data-next="${b.id}">${nx[1]}</button>` : ''}`}</div>`;
 }
 async function advance(id) {
   const b = S.bookings.find((x) => x.id === id); if (!b) return;
   const nx = NEXT[b.status]; if (!nx) return;
   if (nx[0] === 'collected' && b.amount && !b.paid) return paymentSheet(b);
+  if (nx[0] === 'onway' || nx[0] === 'collected') {
+    const pos = await getPos(); const extra = pos ? { lat: pos[0], lng: pos[1] } : {};
+    if (nx[0] === 'onway' && !pos) toast('Location is off. Allow location for live tracking.');
+    await setStatus(b, nx[0], extra);
+    if (nx[0] === 'onway' && b.staff_id === S.me.id) startSharing(b.id, b.name);
+    if (nx[0] === 'collected' && SH.id === b.id) stopSharing();
+    return;
+  }
   await setStatus(b, nx[0]);
 }
 async function setStatus(b, st, extra = {}) {
@@ -420,8 +507,9 @@ function paymentSheet(b) {
   <button class="btn sec glass" style="margin-top:8px" id="pay-n">Collected · not paid</button>`);
   const pm = $('#pm'); const upd = () => pm.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.m === mode)); upd();
   pm.onclick = (e) => { const x = e.target.closest('[data-m]'); if (x) { mode = x.dataset.m; upd(); } };
-  $('#pay-y').onclick = () => setStatus(b, 'collected', { paid: true, pay_mode: mode });
-  $('#pay-n').onclick = () => setStatus(b, 'collected', { paid: false });
+  const done = async (extra) => { const pos = SH.here || (await getPos()); if (pos) Object.assign(extra, { lat: pos[0], lng: pos[1] }); await setStatus(b, 'collected', extra); if (SH.id === b.id) stopSharing(); };
+  $('#pay-y').onclick = () => done({ paid: true, pay_mode: mode });
+  $('#pay-n').onclick = () => done({ paid: false });
 }
 
 /* ---------------- sheets ---------------- */
@@ -437,9 +525,13 @@ function closeSheet() { document.querySelectorAll('.sheet').forEach((s) => s.rem
 
 function accountSheet() {
   openSheet(`<div class="shd"><h2>${esc(S.me.name)}</h2><button class="iconbtn glass" onclick="closeSheet()" aria-label="Close">${ICON.x}</button></div>
-  <div class="kv glass"><div><span>Role</span><b>${ROLE[S.me.role]}</b></div><div><span>Lab</span><b>${LAB}, Main Branch</b></div><div><span>Sync</span><b>${S.online ? 'Live' : 'Offline'}${S.lastLoad ? ' · ' + fmtTime(S.lastLoad) : ''}</b></div></div>
+  <div class="kv glass"><div><span>Role</span><b>${ROLE[S.me.role]}</b></div><div><span>Lab</span><b>${LAB}, Main Branch</b></div><div><span>Sync</span><b>${S.online ? 'Live' : 'Offline'}${S.lastLoad ? ' · ' + fmtTime(S.lastLoad) : ''}</b></div><div><span>Notifications</span><b>${pushState().label}</b></div></div>
+  ${pushState().can ? `<button class="btn pri" id="pn" style="margin-bottom:8px">Turn on notifications</button>` : ''}
+  ${pushState().on ? `<button class="btn glass sec sm" id="pt" style="margin-bottom:8px">Send a test notification</button>` : ''}
   <button class="btn glass danger" id="lo">${ICON.out} Log out</button>`);
   $('#lo').onclick = () => logout();
+  if ($('#pn')) $('#pn').onclick = async () => { await enablePush(); accountSheet(); };
+  if ($('#pt')) $('#pt').onclick = async () => { try { await api('/push/test', { method: 'POST' }); toast('Test sent'); } catch (e) { toast(e.message); } };
 }
 
 function waText(b) {
@@ -470,14 +562,16 @@ function detailSheet(id) {
     ${b.notes ? `<div><span>Note</span><b>${esc(b.notes)}</b></div>` : ''}
     ${times.map(([l, t]) => `<div><span>${l}</span><b>${fmtTime(t)}</b></div>`).join('')}
   </div>
-  <div class="acts" style="margin-bottom:8px">${b.phone ? `<a class="glass" href="tel:${esc(b.phone)}">${ICON.call}Call</a>` : ''}<a class="glass" href="${esc(mapLink(b))}" target="_blank" rel="noopener">${ICON.map}Map</a></div>
+  <div class="acts" style="margin-bottom:8px">${b.phone ? `<a class="glass" href="tel:${esc(b.phone)}">${ICON.call}Call</a>` : ''}<a class="glass" href="${esc(mapLink(b))}" target="_blank" rel="noopener">${ICON.map}Google Maps</a></div>
   ${desk && b.staff_phone ? `<a class="btn wa sm" style="text-decoration:none;margin-bottom:8px" target="_blank" rel="noopener" href="https://wa.me/${waPhone(b.staff_phone)}?text=${encodeURIComponent(waText(b))}">${ICON.wa} Send to ${esc(b.staff_name.split(' ')[0])} on WhatsApp</a>` : ''}
   ${desk && b.phone ? `<a class="btn glass sec sm" style="text-decoration:none;margin-bottom:8px" target="_blank" rel="noopener" href="https://wa.me/${waPhone(b.phone)}?text=${encodeURIComponent(patientText(b))}">${ICON.wa} Message patient${b.fasting ? ' (fasting reminder)' : ''}</a>` : ''}
-  ${nx && b.staff_id ? `<button class="btn pri" id="d-next">${nx[1]}</button>` : ''}
+  ${['onway', 'collected', 'reached'].includes(b.status) || b.lat != null ? `<button class="btn ${b.status === 'onway' ? 'pri' : 'glass sec'}" id="d-track" style="margin-bottom:8px">${ICON.map} ${b.status === 'onway' ? 'Track live' : desk ? 'View on map' : 'Route'}</button>` : ''}
+  ${nx && b.staff_id && (desk || b.staff_id === S.me.id) ? `<button class="btn pri" id="d-next">${nx[1]}</button>` : ''}
   ${desk ? `<div class="btn-row"><button class="btn glass sec sm" id="d-edit">Edit</button>${b.status !== 'cancelled' ? `<button class="btn glass danger sm" id="d-cancel">Cancel visit</button>` : `<button class="btn glass sec sm" id="d-restore">Restore</button>`}</div>` : ''}
   ${S.me.role === 'admin' ? `<button class="btn danger sm" id="d-del" style="margin-top:4px">Delete booking</button>` : ''}`);
   const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
   on('#d-next', () => advance(b.id));
+  on('#d-track', () => openTrack(b.id));
   on('#d-edit', () => bookingForm(b));
   on('#d-cancel', () => confirmSheet(`Cancel ${b.name}'s visit?`, 'It stays in the list as cancelled.', 'Cancel visit', () => setStatus(b, 'cancelled')));
   on('#d-restore', () => setStatus(b, b.staff_id ? 'assigned' : 'booked'));
@@ -492,7 +586,7 @@ function confirmSheet(title, msg, label, fn) {
 /* ---------------- booking form ---------------- */
 function bookingForm(b) {
   const edit = !!b;
-  const f = b ? { ...b, tests: [...b.tests] } : { date: S.date < todayStr() ? todayStr() : S.date, slot: '07:00', name: '', age: '', sex: '', phone: '', address: '', map_url: '', tests: [], fasting: false, staff_id: '', amount: '', pay_mode: '', paid: false, notes: '' };
+  const f = b ? { ...b, tests: [...b.tests] } : { date: S.date < todayStr() ? todayStr() : S.date, slot: '07:00', name: '', age: '', sex: '', phone: '', address: '', map_url: '', tests: [], fasting: false, staff_id: '', amount: '', pay_mode: '', paid: false, notes: '', lat: null, lng: null };
   const phl = S.staff.filter((s) => s.role === 'phlebo' && (s.active || s.id === f.staff_id));
   openSheet(`<div class="shd"><h2>${edit ? 'Edit booking' : 'New booking'}</h2><button class="iconbtn glass" onclick="closeSheet()" aria-label="Close">${ICON.x}</button></div>
   <div class="fl">Patient</div>
@@ -501,6 +595,7 @@ function bookingForm(b) {
   <div class="toggle glass" id="f-sex">${['M', 'F', 'O'].map((x) => `<button data-v="${x}" class="${f.sex === x ? 'on' : ''}">${x}</button>`).join('')}</div></div>
   <div class="field glass"><input id="f-phone" inputmode="tel" placeholder="Phone number" value="${esc(f.phone)}"></div>
   <div class="area glass"><textarea id="f-addr" rows="2" placeholder="House no, street, area">${esc(f.address)}</textarea></div>
+  <button class="field glass" id="f-pin" type="button" style="width:100%;text-align:left">${ICON.map.replace('<svg', '<svg width="19" height="19" style="flex:none;color:var(--sky2)"')}<span id="f-pin-t" style="flex:1">Set house pin on map</span><span class="aff">›</span></button>
   <div class="field glass"><input id="f-map" inputmode="url" placeholder="Google Maps link (optional)" value="${esc(f.map_url)}"></div>
   <div class="fl">Tests</div>
   <div class="testbox glass"><div class="tags" id="f-tests"></div><input id="f-tin" placeholder="Type a test and press Enter" autocomplete="off"><div class="sugg" id="f-sugg"></div></div>
@@ -521,6 +616,10 @@ function bookingForm(b) {
   <div class="err" id="f-err"></div>
   <button class="btn pri" id="f-save">${edit ? 'Save changes' : 'Save booking'}</button>`);
 
+  const pinT = $('#f-pin-t');
+  const drawPin = () => { const has = f.lat != null; pinT.textContent = has ? `House pin set · ${Number(f.lat).toFixed(5)}, ${Number(f.lng).toFixed(5)}` : 'Set house pin on map'; pinT.classList.toggle('pinset', has); };
+  drawPin();
+  $('#f-pin').onclick = () => { const start = f.lat != null ? [f.lat, f.lng] : parseLL($('#f-map').value); pinPicker(start, (ll) => { f.lat = ll[0]; f.lng = ll[1]; drawPin(); }); };
   const tagsEl = $('#f-tests'), tin = $('#f-tin'), sugg = $('#f-sugg');
   const drawTests = () => {
     tagsEl.innerHTML = f.tests.map((t, i) => `<button data-i="${i}" aria-label="Remove ${esc(t)}">${esc(t)} ✕</button>`).join('');
@@ -601,6 +700,185 @@ async function viewReports(v) {
   } catch (e) { $('#rep').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 
+/* ---------------- location sharing (phlebotomist) ---------------- */
+const SH = { id: null, name: '', watch: null, here: null, last: null, lastSent: 0, lock: null };
+function getPos() {
+  return new Promise((res) => { if (!navigator.geolocation) return res(null); navigator.geolocation.getCurrentPosition((p) => { SH.here = [p.coords.latitude, p.coords.longitude]; res(SH.here); }, () => res(null), { enableHighAccuracy: true, timeout: 9000, maximumAge: 15000 }); });
+}
+function startSharing(id, name) {
+  if (!navigator.geolocation) return;
+  if (SH.id === id && SH.watch != null) return;
+  stopSharing(true);
+  SH.id = id; SH.name = name || ''; SH.last = null; SH.lastSent = 0;
+  SH.watch = navigator.geolocation.watchPosition(onPos, (e) => { if (e.code === 1) { toast('Location blocked. Allow location for HomeCollect in Settings.'); stopSharing(); } }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+  keepAwake(); shareBar();
+}
+function stopSharing(quiet) {
+  if (SH.watch != null) navigator.geolocation.clearWatch(SH.watch);
+  SH.watch = null; SH.id = null;
+  try { SH.lock?.release(); } catch {} SH.lock = null;
+  document.querySelectorAll('.sharebar').forEach((x) => x.remove());
+}
+function onPos(p) {
+  const ll = [p.coords.latitude, p.coords.longitude]; SH.here = ll;
+  const t = Date.now();
+  if (t - SH.lastSent < 8000) return;
+  if (SH.last && distM(SH.last, ll) < 20 && t - SH.lastSent < 45000) return;
+  SH.last = ll; SH.lastSent = t;
+  const id = SH.id;
+  api(`/bookings/${id}/location`, { method: 'POST', body: { lat: ll[0], lng: ll[1] } }).then((r) => { if (r.stop && SH.id === id) { stopSharing(); load(true); } }).catch(() => {});
+}
+async function keepAwake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') SH.lock = await navigator.wakeLock.request('screen'); } catch {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && SH.id) { keepAwake(); getPos().then((ll) => { if (ll) { SH.lastSent = 0; onPos({ coords: { latitude: ll[0], longitude: ll[1] } }); } }); } });
+function shareBar() {
+  document.querySelectorAll('.sharebar').forEach((x) => x.remove());
+  if (!SH.id) return;
+  const bar = document.createElement('div'); bar.className = 'sharebar glass cap';
+  bar.innerHTML = `<span class="pdot"></span><span>Live location on · ${esc(SH.name)}. Keep this app open.</span><button>Route</button>`;
+  bar.querySelector('button').onclick = () => openTrack(SH.id);
+  document.body.appendChild(bar);
+}
+
+/* ---------------- pin picker ---------------- */
+async function pinPicker(start, cb) {
+  try { await loadLeaflet(); } catch (e) { return toast(e.message); }
+  const ov = document.createElement('div'); ov.className = 'mapov';
+  ov.innerHTML = `<div class="mapfull" id="pm"></div>
+  <div class="mtop glass cap"><button class="iconbtn" id="pm-x" aria-label="Back">${ICON.left}</button><div><div class="hi">New booking</div><div class="tt">House location</div></div></div>
+  <div class="mhint glass cap">Move the map so the pin sits on the house</div>
+  <div class="pinc">${PIN_SVG}</div>
+  <div class="msheet glass"><button class="btn glass sec sm" id="pm-gps">◎ Use my current location</button><button class="btn pri" id="pm-ok" style="margin-top:8px">Confirm location</button></div>`;
+  document.body.appendChild(ov);
+  const map = baseMap('pm', start || KURNOOL, start ? 18 : 14);
+  setTimeout(() => map.invalidateSize(), 50);
+  $('#pm-x', ov).onclick = () => { map.remove(); ov.remove(); };
+  $('#pm-gps', ov).onclick = async () => { const b = $('#pm-gps', ov); b.textContent = 'Finding you…'; const ll = await getPos(); b.textContent = '◎ Use my current location'; if (ll) map.setView(ll, 18); else toast('Could not get location. Allow location and try again.'); };
+  $('#pm-ok', ov).onclick = () => { const c = map.getCenter(); cb([Math.round(c.lat * 1e6) / 1e6, Math.round(c.lng * 1e6) / 1e6]); map.remove(); ov.remove(); toast('House pin set'); };
+}
+
+/* ---------------- live tracking ---------------- */
+let TR = null;
+async function openTrack(id) {
+  try { await loadLeaflet(); } catch (e) { return toast(e.message); }
+  closeTrack(); closeSheet();
+  const ov = document.createElement('div'); ov.className = 'mapov trk';
+  ov.innerHTML = `<div class="mapfull" id="tm"></div>
+  <div class="mtop glass cap"><button class="iconbtn" id="tm-x" aria-label="Back">${ICON.left}</button><div style="min-width:0"><div class="hi">Live tracking</div><div class="tt" id="tm-n" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Loading…</div></div><span class="livepill off" id="tm-live">…</span></div>
+  <div class="msheet glass" id="tm-s"><div class="grab"></div><div class="empty">Loading…</div></div>`;
+  document.body.appendChild(ov);
+  const map = baseMap('tm', KURNOOL, 14);
+  setTimeout(() => map.invalidateSize(), 50);
+  TR = { id, ov, map, layers: {}, route: null, routeFrom: null, routeAt: 0, fitted: false, timer: null, initDist: null };
+  $('#tm-x', ov).onclick = closeTrack;
+  await trackTick();
+  TR && (TR.timer = setInterval(trackTick, 6000));
+}
+function closeTrack() { if (!TR) return; clearInterval(TR.timer); try { TR.map.remove(); } catch {} TR.ov.remove(); TR = null; }
+async function getRoute(from, to) {
+  try {
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${from[1]},${from[0]};${to[1]},${to[0]}?overview=full&geometries=geojson`).then((x) => x.json());
+    const rt = r.routes && r.routes[0]; if (!rt) throw 0;
+    return { dist: rt.distance, dur: rt.duration, line: rt.geometry.coordinates.map((c) => [c[1], c[0]]) };
+  } catch { const d = distM(from, to) * 1.3; return { dist: d, dur: d / (22000 / 3600), line: [from, to], rough: true }; }
+}
+async function trackTick() {
+  const T = TR; if (!T) return;
+  let data; try { data = await api(`/bookings/${T.id}/track`); } catch (e) { if (T === TR) $('#tm-n').textContent = e.message; return; }
+  if (T !== TR) return;
+  const b = data.booking, L_ = window.L, map = T.map, ly = T.layers;
+  $('#tm-n').textContent = `${b.name}${b.age || b.sex ? `, ${[b.age, b.sex].filter(Boolean).join(' ')}` : ''}`;
+  const home = b.lat != null ? [b.lat, b.lng] : null;
+  const mineLive = SH.id === b.id && SH.here;
+  let cur = b.cur_lat != null ? [b.cur_lat, b.cur_lng] : null;
+  let curAt = b.cur_at;
+  if (mineLive) { cur = SH.here; curAt = Date.now(); }
+  const path = data.path.map((p) => [p.lat, p.lng]);
+  const onway = b.status === 'onway';
+  // markers
+  if (home) { if (!ly.home) ly.home = L_.marker(home, { icon: L_.divIcon({ className: '', html: PIN_SVG, iconSize: [38, 48], iconAnchor: [19, 47] }) }).addTo(map).bindTooltip('House', { direction: 'top', offset: [0, -44] }); else ly.home.setLatLng(home); }
+  if (path.length) { const st = path[0]; if (!ly.start) ly.start = L_.marker(st, { icon: L_.divIcon({ className: '', html: '<div class="mk-o"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }) }).addTo(map).bindTooltip('Start ' + (b.onway_at ? fmtTime(b.onway_at) : ''), { permanent: true, direction: 'right', offset: [8, 0], className: '' }); }
+  if (path.length > 1) { if (!ly.trail) ly.trail = L_.polyline(path, { color: '#0b6aa8', weight: 5, opacity: 0.35 }).addTo(map); else ly.trail.setLatLngs(path); }
+  const showCur = cur && (onway || b.status === 'collected');
+  if (showCur) { const ini = (b.staff_name || '?')[0].toUpperCase(); if (!ly.cur) ly.cur = L_.marker(cur, { zIndexOffset: 1000, icon: L_.divIcon({ className: '', html: `<div class="mk-s">${esc(ini)}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(map); else ly.cur.setLatLng(cur); }
+  // route + ETA
+  let eta = null;
+  if (onway && cur && home) {
+    const moved = !T.routeFrom || distM(T.routeFrom, cur) > 120 || Date.now() - T.routeAt > 60000;
+    if (moved) { T.route = await getRoute(cur, home); T.routeFrom = cur; T.routeAt = Date.now(); if (T !== TR) return; if (T.initDist == null) { const st = path[0] || cur; T.initDist = Math.max(T.route.dist, distM(st, home) * 1.2, 1); } }
+    if (T.route) { if (!ly.route) ly.route = L_.polyline(T.route.line, { color: '#1e9be6', weight: 6, opacity: 0.95 }).addTo(map); else ly.route.setLatLngs(T.route.line); eta = T.route; }
+  } else if (ly.route) { map.removeLayer(ly.route); ly.route = null; }
+  if (!T.fitted) { const pts = [home, cur, path[0]].filter(Boolean); if (pts.length > 1) map.fitBounds(L_.latLngBounds(pts), { padding: [60, 60], maxZoom: 17 }); else if (pts.length) map.setView(pts[0], 16); T.fitted = true; }
+  // live pill
+  const pill = $('#tm-live'); const stale = curAt && Date.now() - curAt > 120000;
+  if (onway && curAt) { pill.className = 'livepill' + (stale ? ' stale' : ''); pill.innerHTML = stale ? 'Last seen ' + ago(curAt) : '<span class="pdot"></span>LIVE'; }
+  else { pill.className = 'livepill off'; pill.textContent = STATUS[b.status]; }
+  // sheet
+  let head, sub, clock = '';
+  if (b.status === 'cancelled') { head = 'Visit cancelled'; sub = `${fmtDate(b.date)}, ${fmtSlot(b.slot)}`; }
+  else if (onway && eta) { const min = Math.max(1, Math.round(eta.dur / 60)); head = min <= 1 && eta.dist < 150 ? 'Arriving now' : `Arriving in ${min} min`; sub = `${fmtKm(eta.dist)} away${eta.rough ? ' (straight line)' : ''} · updated ${ago(curAt)}`; clock = `<div class="etac">${fmtTime(Date.now() + eta.dur * 1000)}<span>ETA</span></div>`; }
+  else if (onway && cur) { head = 'On the way'; sub = (home ? '' : 'No house pin set · ') + 'updated ' + ago(curAt); }
+  else if (onway) { head = 'On the way'; sub = 'Waiting for live location. The phlebotomist needs HomeCollect open.'; }
+  else if (b.status === 'collected') { head = 'Sample collected'; sub = `at ${fmtTime(b.collected_at)} · heading to the lab`; }
+  else if (b.status === 'reached') { head = 'Reached lab'; sub = `at ${fmtTime(b.reached_at)}${b.onway_at && b.collected_at ? ` · trip ${Math.max(1, Math.round((b.collected_at - b.onway_at) / 60000))} min` : ''}`; }
+  else { head = b.staff_id ? 'Not started yet' : 'Not assigned yet'; sub = `Visit at ${fmtSlot(b.slot)}, ${fmtDate(b.date)}`; }
+  const pct = b.status === 'reached' || b.status === 'collected' ? 100 : onway && eta && T.initDist ? Math.min(96, Math.max(4, Math.round((1 - eta.dist / T.initDist) * 100))) : onway ? 6 : 0;
+  const steps = [
+    ['Booked', b.created_at, b.created_by_name ? 'by ' + b.created_by_name : ''],
+    [b.staff_name ? `Assigned to ${b.staff_name}` : 'Assigned', b.assigned_at || (b.staff_id ? b.created_at : null), ''],
+    ['On the way', b.onway_at, path.length ? 'start point on map' : ''],
+    ['Sample collected', b.collected_at, b.paid && b.amount ? `${rupee(b.amount)} ${String(b.pay_mode || '').toUpperCase()} received` : ''],
+    ['Reached lab', b.reached_at, ''],
+  ];
+  const curIdx = { booked: 0, assigned: 1, onway: 2, collected: 3, reached: 4, cancelled: -1 }[b.status];
+  const tl = steps.map(([t, at, extra], i) => { const done = i < curIdx || (i === curIdx && i !== 2) || (curIdx === 4); const now = i === curIdx && i === 2; return `<div class="st ${done ? 'd' : ''} ${now ? 'now' : ''}"><div class="dot">${done ? '✓' : ''}</div><div><b>${esc(t)}</b><span>${at ? (fmtDate(todayStr(new Date(at))) === fmtDate(todayStr()) ? fmtTime(at) : fmtDate(todayStr(new Date(at))) + ', ' + fmtTime(at)) : now ? 'Now' : 'Waiting'}${extra ? ' · ' + esc(extra) : ''}</span></div></div>`; }).join('') + (b.status === 'cancelled' ? '<div class="st x"><div class="dot">✕</div><div><b>Cancelled</b><span>' + fmtTime(b.updated_at) + '</span></div></div>' : '');
+  const isMine = b.staff_id === S.me.id;
+  const callTo = isMine ? b.phone : b.staff_phone;
+  $('#tm-s').innerHTML = `<div class="grab"></div><div class="eta"><div><b>${esc(head)}</b><small>${esc(sub)}</small></div>${clock}</div>
+  <div class="pbar"><i style="width:${pct}%"></i></div><div class="tl">${tl}</div>
+  ${b.staff_name ? `<div class="who glass"><div class="av">${esc(initials(isMine ? b.name : b.staff_name))}</div><div><b style="font-size:14px">${esc(isMine ? b.name : b.staff_name)}</b><div style="font-size:12px;color:var(--ink2)">${isMine ? 'Patient' : 'Phlebotomist'}</div></div>${callTo ? `<a href="tel:${esc(callTo)}">${ICON.call}Call</a>` : ''}</div>` : ''}
+  ${isMine && onway ? `<p style="font-size:12px;color:var(--ink2);margin:10px 6px 0;line-height:1.5">Keep HomeCollect open while you ride. If you switch to another app or lock the phone, the lab stops seeing your location.</p>` : ''}`;
+}
+
+/* ---------------- notifications ---------------- */
+function pushState() {
+  if (!PUSH_OK) return { label: IOS && !STANDALONE ? 'Add HomeCollect to Home Screen first' : 'Not supported on this phone', can: false, on: false };
+  if (Notification.permission === 'denied') return { label: 'Blocked in phone Settings', can: false, on: false };
+  if (Notification.permission === 'granted' && localStorage.getItem('hc_push') === '1') return { label: 'On', can: false, on: true };
+  return { label: 'Off', can: true, on: false };
+}
+async function subscribePush() {
+  const reg = await navigator.serviceWorker.ready;
+  const { key } = await api('/push/key');
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && sub.options && sub.options.applicationServerKey) { const a = new Uint8Array(sub.options.applicationServerKey), k = unb64u(key); if (a.length !== k.length || a.some((x, i) => x !== k[i])) { await sub.unsubscribe(); sub = null; } }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(key) });
+  await api('/push/subscribe', { method: 'POST', body: sub.toJSON() });
+  localStorage.setItem('hc_push', '1');
+}
+async function enablePush() {
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return toast('Notifications not allowed. You can allow them in phone Settings.');
+    await subscribePush(); toast('Notifications on');
+    api('/push/test', { method: 'POST' }).catch(() => {});
+    renderView();
+  } catch (e) { toast('Could not turn on: ' + e.message); }
+}
+async function autoPush() { try { if (PUSH_OK && Notification.permission === 'granted') await subscribePush(); } catch {} }
+async function pushOff() { try { if (!PUSH_OK) return; const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) await api('/push/unsubscribe', { method: 'POST', body: { endpoint: sub.endpoint } }); localStorage.removeItem('hc_push'); } catch {} }
+function pushBanner() {
+  if (localStorage.getItem('hc_nb') === '0') return '';
+  const st = pushState();
+  if (st.can) return `<div class="banner glass" id="nb"><div><b>Get status alerts</b><span>${S.me.role === 'phlebo' ? 'Know when a new visit is assigned to you.' : 'Know when a sample is collected.'}</span></div><button id="nb-on">Turn on</button><button class="iconbtn" id="nb-x" aria-label="Hide" style="background:none;color:var(--ink3);width:28px;height:28px;padding:0">${ICON.x}</button></div>`;
+  if (IOS && !STANDALONE && !PUSH_OK) return `<div class="banner glass" id="nb"><div><b>Install HomeCollect</b><span>In Safari tap Share, then Add to Home Screen, to get alerts.</span></div><button class="iconbtn" id="nb-x" aria-label="Hide" style="background:none;color:var(--ink3);width:28px;height:28px;padding:0">${ICON.x}</button></div>`;
+  return '';
+}
+function wireBanner(v) {
+  const on = $('#nb-on', v), x = $('#nb-x', v);
+  if (on) on.onclick = enablePush;
+  if (x) x.onclick = () => { localStorage.setItem('hc_nb', '0'); $('#nb', v)?.remove(); };
+}
+
 /* ---------------- staff (admin) ---------------- */
 async function viewStaff(v) {
   v.innerHTML = `<div style="margin-top:12px"><button class="btn pri sm" id="s-add">${ICON.plus} Add staff</button></div><div id="sl" style="margin-top:12px"><div class="empty">Loading…</div></div>`;
@@ -633,6 +911,7 @@ function staffForm(s) {
   };
 }
 
+navigator.serviceWorker?.addEventListener('message', (e) => { const u = e.data && e.data.open; if (!u || !S.token) return; const q = new URL(u, location.origin).searchParams; if (q.get('date')) { S.date = q.get('date'); if (S.view !== 'today') setView('today'); else load(); } if (q.get('track')) openTrack(+q.get('track')); });
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
