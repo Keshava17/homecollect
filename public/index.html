@@ -39,9 +39,8 @@ body{margin:0;min-height:100dvh}
 body{overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 input,select,textarea{-webkit-user-select:text;user-select:text;font-size:16px}
 .panel,.msheet,.seg,.slots{overscroll-behavior:contain}
-::-webkit-scrollbar{width:8px;height:0}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#e0f2fe,#bae6fd 50%,#93d5f8);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+*{scrollbar-width:none}
+::-webkit-scrollbar{display:none;width:0;height:0}
 html{background:radial-gradient(1200px 700px at 15% -10%,var(--glow),transparent 60%),var(--bg);background-attachment:fixed;min-height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--ink);background:transparent;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
 button,input,select,textarea{font:inherit;color:inherit}
